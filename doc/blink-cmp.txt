@@ -1,4 +1,5 @@
-*blink-cmp.txt*          For NVIM v0.12.0         Last change: 2026 October 18
+*blink-cmp.txt*
+                             For NVIM v0.12.0    Last change: 2026 November 29
 
 ==============================================================================
 Table of Contents                                *blink-cmp-table-of-contents*
@@ -133,7 +134,7 @@ LAZY.NVIM                                   *blink-cmp-installation-lazy.nvim*
         -- you can use `gb` in `:Lazy` to rebuild the plugin as needed
         require('blink.cmp').build():pwait()
       end,
-    
+
       ---@module 'blink.cmp'
       ---@type blink.cmp.Config
       opts = {
@@ -150,14 +151,14 @@ LAZY.NVIM                                   *blink-cmp-installation-lazy.nvim*
         --
         -- See :h blink-cmp-config-keymap for defining your own keymap
         keymap = { preset = 'default' },
-    
+
         -- (Default) Only show the documentation popup when manually triggered
         completion = { documentation = { auto_show = false } },
-    
+
         -- (Default) list of enabled providers defined so that you can extend it
         -- elsewhere in your config, without redefining it, due to `opts_extend`
         sources = { default = { 'lsp', 'path', 'snippets', 'buffer' } },
-    
+
         -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
         -- You may use a lua implementation instead by using `implementation = "lua"`
         -- See the fuzzy documentation for more information
@@ -169,7 +170,8 @@ LAZY.NVIM                                   *blink-cmp-installation-lazy.nvim*
 
 VIM.PACK                                     *blink-cmp-installation-vim.pack*
 
-See the |blink-cmp-lazy.nvim| section for recommended configuration options.
+See the |blink-cmp-installation-lazy.nvim| section for recommended
+configuration options.
 
 >lua
     vim.pack.add({ 'https://github.com/saghen/blink.lib', 'https://github.com/saghen/blink.cmp' })
@@ -209,7 +211,7 @@ or set `vim.b.completion = false` on the buffer
         vim.b.completion = false
       end,
     })
-    
+
     -- or via ftplugin/some-filetype.lua
     vim.b.completion = false
 <
@@ -219,8 +221,8 @@ DISABLE COMPLETION IN ONLY SHELL COMMAND MODE ~
 
 When inside of git bash or WSL on windows, you may experience a hang with shell
 commands. The following disables cmdline completions only when running shell
-commands (e.g. `[':!' , ':%!']`), but still allows completion in other command
-modes (e.g. `[':' , ':help', '/' , '?']`).
+commands (e.g. `[':!' , ':%!']`), but still allows completion in other command
+modes (e.g. `[':' , ':help', '/' , '?']`).
 
 >lua
     sources = {
@@ -249,7 +251,7 @@ number of milliseconds, via the `completion.menu.auto_show` and
         auto_show = false,
         -- or per filetype
         auto_show = function(ctx, items) return vim.bo.filetype == 'markdown' end,
-    
+
         -- Delay before showing the completion menu while typing
         auto_show_delay_ms = 500,
         -- or per filetype
@@ -272,11 +274,11 @@ Full discussion: https://github.com/Saghen/blink.cmp/issues/1367
       local line = vim.api.nvim_get_current_line()
       return line:sub(col, col):match("%s") == nil
     end
-    
+
     -- in your blink configuration
     keymap = {
       preset = 'none',
-    
+
       -- If completion hasn't been triggered yet, insert the first suggestion; if it has, cycle to the next suggestion.
       ['<Tab>'] = {
         function(cmp)
@@ -402,7 +404,7 @@ HIDE COPILOT ON SUGGESTION ~
         vim.b.copilot_suggestion_hidden = true
       end,
     })
-    
+
     vim.api.nvim_create_autocmd('User', {
       pattern = 'BlinkCmpMenuClose',
       callback = function()
@@ -430,10 +432,10 @@ achieve this:
           local ctx = require('blink.cmp').get_context()
           local item = require('blink.cmp').get_selected_item()
           if ctx == nil or item == nil then return { 's', 'n' } end
-    
+
           local item_text = item.textEdit ~= nil and item.textEdit.newText or item.insertText or item.label
           local is_multi_line = item_text:find('\n') ~= nil
-    
+
           -- after showing the menu upwards, we want to maintain that direction
           -- until we re-open the menu, so store the context id in a global variable
           if is_multi_line or vim.g.blink_cmp_upwards_ctx_id == ctx.id then
@@ -461,7 +463,7 @@ triggered by any of these three characters.
 >lua
     -- by default, blink.cmp will block newline, tab and space trigger characters, disable that behavior
     completion.trigger.show_on_blocked_trigger_characters = {}
-    
+
     -- add newline, tab and space to LSP source trigger characters
     sources.providers.lsp.override.get_trigger_characters = function(self)
       local trigger_characters = self:get_trigger_characters()
@@ -545,7 +547,7 @@ See the full docs <./configuration/sources.md>
 BUFFER COMPLETION FROM ALL OPEN BUFFERS ~
 
 The default behavior is to only show completions from **visible** "normal"
-buffers (e.g. it wouldn’t include neo-tree). This will instead show
+buffers (e.g. it wouldn’t include neo-tree). This will instead show
 completions from all buffers, even if they’re not visible on screen. Note
 that the performance impact of this has not been tested.
 
@@ -749,7 +751,7 @@ Original discussion <https://github.com/saghen/blink.cmp/issues/2366>
       local mini_icon, mini_hl, _ = require("mini.icons").get("lsp", ctx.kind)
       return mini_icon, mini_hl
     end
-    
+
     completion = {
       menu = {
         draw = {
@@ -798,10 +800,10 @@ Original discussion <https://github.com/Saghen/blink.cmp/discussions/1146>
                 else
                     icon = require("lspkind").symbol_map[ctx.kind] or ""
                 end
-    
+
                 return icon .. ctx.icon_gap
               end,
-    
+
               -- Optionally, use the highlight groups from nvim-web-devicons
               -- You can also add the same function for `kind.highlight` if you want to
               -- keep the highlight groups in sync with the icons.
@@ -838,19 +840,19 @@ kinds.
                 if ctx.source_name ~= "Path" then
                   return require("lspkind").symbol_map[ctx.kind] or "" .. ctx.icon_gap
                 end
-    
+
                 local is_unknown_type = vim.tbl_contains({ "link", "socket", "fifo", "char", "block", "unknown" }, ctx.item.data.type)
                 local mini_icon, _ = require("mini.icons").get(
                   is_unknown_type and "os" or ctx.item.data.type,
                   is_unknown_type and "" or ctx.label
                 )
-    
+
                 return (mini_icon or ctx.kind_icon) .. ctx.icon_gap
               end,
-    
+
               highlight = function(ctx)
                 if ctx.source_name ~= "Path" then return ctx.kind_hl end
-    
+
                 local is_unknown_type = vim.tbl_contains({ "link", "socket", "fifo", "char", "block", "unknown" }, ctx.item.data.type)
                 local mini_icon, mini_hl = require("mini.icons").get(
                   is_unknown_type and "os" or ctx.item.data.type,
@@ -892,7 +894,7 @@ KEEP FIRST LETTER CAPITALIZATION ON BUFFER SOURCE ~
             else
                 return items
             end
-    
+
             -- avoid duplicates from the corrections
             local seen = {}
             local out = {}
@@ -939,29 +941,29 @@ For more common configurations, see the recipes <../recipes.md>.
       --
       -- Exceptions: vim.bo.filetype == 'dap-repl'
       enabled = function() return not vim.tbl_contains({ "lua", "markdown" }, vim.bo.filetype) end,
-    
+
       -- Disable cmdline
       cmdline = { enabled = false },
-    
+
       completion = {
         -- 'prefix' will fuzzy match on the text before the cursor
         -- 'full' will fuzzy match on the text before _and_ after the cursor
         -- example: 'foo_|_bar' will match 'foo_' for 'prefix' and 'foo__bar' for 'full'
         keyword = { range = 'full' },
-    
+
         -- Disable auto brackets
         -- NOTE: some LSPs may add auto brackets themselves anyway
         accept = { auto_brackets = { enabled = false }, },
-    
+
         -- Don't select by default, auto insert on selection
         list = { selection = { preselect = false, auto_insert = true } },
         -- or set via a function
         list = { selection = { preselect = function(ctx) return vim.bo.filetype ~= 'markdown' end } },
-    
+
         menu = {
           -- Don't automatically show the completion menu
           auto_show = false,
-    
+
           -- nvim-cmp style menu
           draw = {
             columns = {
@@ -970,22 +972,22 @@ For more common configurations, see the recipes <../recipes.md>.
             },
           }
         },
-    
+
         -- Show documentation when selecting a completion item
         documentation = { auto_show = true, auto_show_delay_ms = 500 },
-    
+
         -- Display a preview of the selected item on the current line
         ghost_text = { enabled = true },
       },
-    
+
       sources = {
         -- Remove 'buffer' if you don't want text completions, by default it's only enabled when LSP returns no items
         default = { 'lsp', 'path', 'snippets', 'buffer' },
       },
-    
+
       -- Use a preset for snippets, check the snippets documentation for more information
       snippets = { preset = 'default' | 'luasnip' | 'mini_snippets' | 'vsnip' },
-    
+
       -- Experimental signature help support
       signature = { enabled = true }
     }
@@ -1235,7 +1237,7 @@ To control the selection behavior dynamically, pass a function to
     completion.list.selection = {
       preselect = true,
       auto_insert = true,
-    
+
       -- or a function
       preselect = function(ctx)
         return not require('blink.cmp').snippet_active({ direction = 1 })
@@ -1274,7 +1276,7 @@ automatically showing by setting `completion.menu.auto_show = false` and
 manually showing it with the `show` keymap command.
 
 
-MENU DRAW 
+MENU DRAW
 
 Check out the recipes! <../recipes.md#completion-menu-drawing>
 
@@ -1289,7 +1291,7 @@ true` will fill the remaining space, effectively making subsequent components
 right aligned, with respect to their column.
 
 If there are multiple components with `width.fill = true` then the space to be
-filled up is distributed equally between them. This can be used to e.g. center
+filled up is distributed equally between them. This can be used to e.g. center
 align a component.
 
 Columns effectively allow you to vertically align a set of components. Each
@@ -1311,13 +1313,13 @@ For a setup similar to nvim-cmp, use the following config:
 AVAILABLE COMPONENTS
 
 - `kind_icon`: Shows the icon for the kind of the item
-- `kind`: Shows the kind of the item as text (e.g. `Function`)
-- `label`: Shows the label of the item as well as the `label_detail` (e.g. `into(as Into)` where `into` is the label and `(as Into)` is the label detail)
+- `kind`: Shows the kind of the item as text (e.g. `Function`)
+- `label`: Shows the label of the item as well as the `label_detail` (e.g. `into(as Into)` where `into` is the label and `(as Into)` is the label detail)
     - If the `label_detail` is missing from your items, ensure you’ve setup LSP capabilities <../installation> and that your LSP supports the feature
-- `label_description`: Shows the label description of the item (e.g. `date-fns/formatDistance`, the module that the item will be auto-imported from)
+- `label_description`: Shows the label description of the item (e.g. `date-fns/formatDistance`, the module that the item will be auto-imported from)
     - If the `label_description` is missing from your items, ensure you’ve setup LSP capabilities <../installation> and that your LSP supports the feature
-- `source_name`: Shows the name of the source that provided the item, from the `sources.providers.*.name` (e.g. `LSP`)
-- `source_id`: Shows the id of the source that provided the item, from the `sources.providers[id]` (e.g. `lsp`)
+- `source_name`: Shows the name of the source that provided the item, from the `sources.providers.*.name` (e.g. `LSP`)
+- `source_id`: Shows the id of the source that provided the item, from the `sources.providers[id]` (e.g. `lsp`)
 
 
 CURSORLINE
@@ -1381,7 +1383,7 @@ enabling ghost text, or you may use both in parallel.
 
 >lua
     completion.ghost_text.enabled = true
-    
+
     -- you may want to set the following options
     completion.menu.auto_show = false -- only show menu on manual <C-space>
     completion.ghost_text.show_with_menu = false -- only show when menu is closed
@@ -1463,10 +1465,10 @@ linux, you very likely want `-gnu`.
 >sh
     # Linux
     ~/.local/share/nvim/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.so
-    
+
     # Mac
     ~/.local/share/nvim/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.dylib
-    
+
     # Windows
     ~/Appdata/Local/nvim/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.dll
 <
@@ -1611,8 +1613,8 @@ DEFAULT CONFIGURATION ~
 
 PRESETS OVERVIEW ~
 
-Choose any available preset that suits you best. See
-|blink-cmp-all-available-presets| for a complete list of key mappings.
+Choose any available preset that suits you best. See all available presets for
+a complete list of key mappings.
 
 Special presets:
 
@@ -1672,20 +1674,20 @@ Example with conditional logic:
           -- Continue to next action
           return false -- or '' or nil
         end
-    
+
         if condition_2 then
           -- Run `show` command
           -- Stop execution if returning true
           return cmp.show()
         end
-    
+
         if condition_3 then
           -- Returned string is passed to feedkeys() with 't' flag (remap enabled)
           -- User mappings take precedence over built-in behavior
           -- Doesn't run next action
           return '<CR>'
         end
-    
+
         -- Stop execution
         return true
       end,
@@ -1703,34 +1705,34 @@ FULL EXAMPLE ~
 >lua
     keymap = {
      preset = 'default',
-    
+
      -- Single command
      ['<C-n>'] = { 'select_next' },
-    
+
      -- Chained commands
      ['<C-p>'] = { 'select_prev', 'fallback' },
-    
+
      -- Multi-key sequences
      ['<C-x><C-o>'] = { 'show', 'fallback' },
      ['jk'] = { 'hide' },
-    
+
      -- Key equivalences (for terminals that support them)
      ['<C-i>'] = { 'accept', 'snippet_forward', 'fallback' },
      ['<Tab>'] = { 'select_next', 'fallback' },
-    
+
      -- Override preset key
      ['<C-y>'] = { 'select_and_accept' },
-    
+
      -- Disable preset key
      ['<C-e>'] = false, -- or {}
-    
+
      -- Function calling blink.cmp method
      ['<C-Space>'] = { function(cmp) return cmp.show() end },
      ['<C-Space>'] = { 'show' }, -- This is equivalent as above
-    
+
      -- Actions with parameters require functions
      ['<C-space>S'] = { function(cmp) return cmp.show({ providers = { 'snippets' } }) end },
-    
+
      -- String returns - feedkeys() with 't' flag (remap enabled)
      -- User mappings take precedence over built-in behavior
      ['<C-n>'] = { 'select_next' },
@@ -1883,10 +1885,10 @@ EXAMPLE
 >lua
     -- Accept first item
     function(cmp) return cmp.accept({ index = 1 }) end
-    
+
     -- Force accept silently
     function(cmp) return cmp.accept({ force = true }) end
-    
+
     -- Accept then trigger callback
     function(cmp)
       return cmp.accept({
@@ -1914,7 +1916,7 @@ EXAMPLE
 >lua
     -- Force accept silently
     function(cmp) return cmp.accept_and_enter({ force = true }) end
-    
+
     -- Accept then trigger callback
     function(cmp)
       return cmp.accept_and_enter({
@@ -1940,7 +1942,7 @@ EXAMPLE
 >lua
     -- Force accept silently
     function(cmp) return cmp.select_and_accept({ force = true }) end
-    
+
     -- Accept then trigger callback
     function(cmp)
       return cmp.select_and_accept({
@@ -1968,7 +1970,7 @@ EXAMPLE
 >lua
     -- Force accept silently
     function(cmp) return cmp.select_accept_and_enter({ force = true }) end
-    
+
     -- Accept then trigger callback
     function(cmp)
       return cmp.select_accept_and_enter({
@@ -1998,7 +2000,7 @@ EXAMPLE
 >lua
     -- Jump five items up
     function(cmp) return cmp.select_prev({ count = 5 }) end
-    
+
     -- Select without inserting
     function(cmp) return cmp.select_prev({ auto_insert = false }) end
 <
@@ -2021,7 +2023,7 @@ EXAMPLE
 >lua
     -- Jump five items down
     function(cmp) return cmp.select_next({ count = 5 }) end
-    
+
     -- Select without inserting
     function(cmp) return cmp.select_next({ auto_insert = false }) end
 <
@@ -2172,18 +2174,18 @@ DEFAULT
     ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
     ['<C-e>'] = { 'hide', 'fallback' },
     ['<C-y>'] = { 'select_and_accept', 'fallback' },
-    
+
     ['<Up>'] = { 'select_prev', 'fallback' },
     ['<Down>'] = { 'select_next', 'fallback' },
     ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
     ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
-    
+
     ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
     ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
-    
+
     ['<Tab>'] = { 'snippet_forward', 'fallback' },
     ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
-    
+
     ['<C-k>'] = { 'show_signature', 'hide_signature', 'fallback' },
 <
 
@@ -2194,7 +2196,7 @@ SUPER-TAB
 >lua
     ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
     ['<C-e>'] = { 'hide', 'fallback' },
-    
+
     ['<Tab>'] = {
       function(cmp)
         if cmp.snippet_active() then return cmp.accept()
@@ -2204,15 +2206,15 @@ SUPER-TAB
       'fallback'
     },
     ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
-    
+
     ['<Up>'] = { 'select_prev', 'fallback' },
     ['<Down>'] = { 'select_next', 'fallback' },
     ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
     ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
-    
+
     ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
     ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
-    
+
     ['<C-k>'] = { 'show_signature', 'hide_signature', 'fallback' },
 <
 
@@ -2224,18 +2226,18 @@ ENTER
     ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
     ['<C-e>'] = { 'hide', 'fallback' },
     ['<CR>'] = { 'accept', 'fallback' },
-    
+
     ['<Tab>'] = { 'snippet_forward', 'fallback' },
     ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
-    
+
     ['<Up>'] = { 'select_prev', 'fallback' },
     ['<Down>'] = { 'select_next', 'fallback' },
     ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
     ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
-    
+
     ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
     ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
-    
+
     ['<C-k>'] = { 'show_signature', 'hide_signature', 'fallback' },
 <
 
@@ -2247,17 +2249,17 @@ CMDLINE
       -- optionally, inherit the mappings from the top level `keymap`
       -- instead of using the neovim defaults
       -- preset = 'inherit',
-    
+
       ['<Tab>'] = { 'show_and_insert_or_accept_single', 'select_next' },
       ['<S-Tab>'] = { 'show_and_insert_or_accept_single', 'select_prev' },
-    
+
       ['<C-space>'] = { 'show', 'fallback' },
-    
+
       ['<C-n>'] = { 'select_next', 'fallback' },
       ['<C-p>'] = { 'select_prev', 'fallback' },
       ['<Right>'] = { 'select_next', 'fallback' },
       ['<Left>'] = { 'select_prev', 'fallback' },
-    
+
       ['<C-y>'] = { 'select_and_accept', 'fallback' },
       ['<C-e>'] = { 'cancel', 'fallback' },
     }
@@ -2295,7 +2297,7 @@ not bound to any keys. You may bind them like so:
       ['<C-d>'] = { 'scroll_signature_down', 'fallback' },
       -- toggle the documentation in the signature help window
       ['<M-k>'] = { 'show_signature_documentation', 'hide_signature_documentation', 'fallback' },
-    
+
       -- default in all keymap presets
       ['<C-k>'] = { 'show_signature', 'hide_signature', 'fallback' },
     }
@@ -2308,9 +2310,8 @@ Blink uses the `vim.snippet` API by default for expanding and navigating
 snippets. The built-in `snippets` source will load friendly-snippets
 <https://github.com/rafamadriz/friendly-snippets>, if available, and load any
 snippets found at `~/.config/nvim/snippets/`. For use with Luasnip, see the
-|blink-cmp-luasnip-section|. For use with mini.snippets, see the
-|blink-cmp-mini.snippets-section|. For use with vim-vsnip, see the
-|blink-cmp-vim-vsnip-section|.
+Luasnip section. For use with mini.snippets, see the mini.snippets section. For
+use with vim-vsnip, see the vim-vsnip section.
 
 
 FRIENDLY SNIPPETS ~
@@ -2328,7 +2329,7 @@ use `extended_filetypes`.
         snippets = {
           opts = {
             friendly_snippets = true, -- default
-    
+
             -- see the list of frameworks in: https://github.com/rafamadriz/friendly-snippets/tree/main/snippets/frameworks
             -- and search for possible languages in: https://github.com/rafamadriz/friendly-snippets/blob/main/package.json
             -- the following is just an example, you should only enable the frameworks that you use
@@ -2485,7 +2486,7 @@ LSP specific options while setting them up. Some examples:
 
 >lua
     -- If you're using `opts = { ['rust-analyzer'] = { } }` in your lspconfig configuration, simply put these options in there instead
-    
+
     -- For `rust-analyzer`
     lspconfig['rust-analyzer'].setup({
       settings = {
@@ -2499,7 +2500,7 @@ LSP specific options while setting them up. Some examples:
         },
       },
     })
-    
+
     -- For `lua_ls`
     lspconfig.lua_ls.setup({
       settings = {
@@ -2523,7 +2524,7 @@ SOURCES                                             *blink-cmp-config-sources*
 Blink provides a sources interface, modelled after LSPs, for getting completion
 items, trigger characters, documentation and signature help. The `lsp`, `path`,
 `snippets`, `buffer`, and `omni` sources are built-in. You may add additional
-|blink-cmp-community-sources| as well. Check out the source boilerplate
+community sources as well. Check out the source boilerplate
 <../development/source-boilerplate.md> to learn how to write your own!
 
 
@@ -2542,7 +2543,7 @@ options.
       -- `lsp`, `buffer`, `snippets`, `path` and `omni` are built-in
       -- so you don't need to define them in `sources.providers`
       default = { 'lsp', 'buffer', 'snippets', 'path' },
-    
+
       per_filetype = {
         sql = { 'dadbod' },
         -- optionally inherit from the `default` sources
@@ -2566,7 +2567,7 @@ to the source directly, and will vary by source.
       name = 'LSP',
       module = 'blink.cmp.sources.lsp',
       opts = {}, -- Passed to the source directly, varies by source
-    
+
       --- NOTE: All of these options may be functions to get dynamic behavior
       --- See the type definitions for more information
       enabled = true, -- Whether or not to enable the provider
@@ -2690,7 +2691,7 @@ REFERENCE                                         *blink-cmp-config-reference*
     --
     -- Exceptions: vim.bo.filetype == 'dap-repl'
     enabled = function() return true end,
-    
+
     -- See the "keymap" page for more information
     keymap = { preset = 'default' },
 <
@@ -2731,31 +2732,31 @@ COMPLETION TRIGGER
     completion.trigger = {
       -- When true, will prefetch the completion items when entering insert mode
       prefetch_on_insert = true,
-    
+
       -- When false, will not show the completion window automatically when in a snippet
       show_in_snippet = true,
-    
+
       -- When true, will show completion window after backspacing
       show_on_backspace = false,
-    
+
       -- When true, will show completion window after backspacing into a keyword
       show_on_backspace_in_keyword = false,
-    
+
       -- When true, will show the completion window after accepting a completion and then backspacing into a keyword
       show_on_backspace_after_accept = true,
-    
+
       -- When true, will show the completion window after entering insert mode and backspacing into keyword
       show_on_backspace_after_insert_enter = true,
-    
+
       -- When true, will show the completion window after typing any of alphanumerics, `-` or `_`
       show_on_keyword = true,
-    
+
       -- When true, will show the completion window after typing a trigger character
       show_on_trigger_character = true,
-    
+
       -- When true, will show the completion window after entering insert mode
       show_on_insert = false,
-    
+
       -- LSPs can indicate when to show the completion window via trigger characters
       -- however, some LSPs (e.g. tsserver) return characters that would essentially
       -- always show the window. We block these by default.
@@ -2765,15 +2766,15 @@ COMPLETION TRIGGER
       --   if vim.bo.filetype == 'markdown' then return { ' ', '\n', '\t', '.', '/', '(', '[' } end
       --   return { ' ', '\n', '\t' }
       -- end,
-    
+
       -- When both this and show_on_trigger_character are true, will show the completion window
       -- when the cursor comes after a trigger character after accepting an item
       show_on_accept_on_trigger_character = true,
-    
+
       -- When both this and show_on_trigger_character are true, will show the completion window
       -- when the cursor comes after a trigger character when entering insert mode
       show_on_insert_on_trigger_character = true,
-    
+
       -- List of trigger characters (on top of `show_on_blocked_trigger_characters`) that won't trigger
       -- the completion window when the cursor comes after a trigger character when
       -- entering insert mode/accepting an item
@@ -2789,19 +2790,19 @@ COMPLETION LIST
     completion.list = {
       -- Maximum number of items to display
       max_items = 200,
-    
+
       selection = {
         -- When `true`, will automatically select the first item in the completion list
         preselect = true,
         -- preselect = function(ctx) return vim.bo.filetype ~= 'markdown' end,
-    
+
         -- When `true`, inserts the completion item automatically when selecting it
         -- You may want to bind a key to the `cancel` command (default <C-e>) when using this option,
         -- which will both undo the selection and hide the completion menu
         auto_insert = true,
         -- auto_insert = function(ctx) return vim.bo.filetype ~= 'markdown' end
       },
-    
+
       cycle = {
         -- When `true`, calling `select_next` at the _bottom_ of the completion list
         -- will select the _first_ completion item.
@@ -2872,12 +2873,12 @@ COMPLETION MENU
       --   if condition then return { 'n', 's' } end
       --   return { 's', 'n' }
       -- end,
-    
+
       -- Whether to automatically show the window when new completion items are available
       auto_show = true,
       -- Delay before showing the completion menu
       auto_show_delay_ms = 0,
-    
+
       -- Screen coordinates of the command line
       cmdline_position = function()
         if vim.g.ui_cmdline_pos ~= nil then
@@ -2911,10 +2912,10 @@ COMPLETION MENU DRAW
       -- Use treesitter to highlight the label text for the given list of sources
       treesitter = {},
       -- treesitter = { 'lsp' }
-    
+
       -- Components to render, grouped by column
       columns = { { 'kind_icon' }, { 'label', 'label_description', gap = 1 } },
-    
+
       -- Definitions for possible components to render. Each defines:
       --   ellipsis: whether to add an ellipsis when truncating the text
       --   width: control the min, max and fill behavior of the component
@@ -2927,14 +2928,14 @@ COMPLETION MENU DRAW
           -- Set the highlight priority to 20000 to beat the cursorline's default priority of 10000
           highlight = function(ctx) return { { group = ctx.kind_hl, priority = 20000 } } end,
         },
-    
+
         kind = {
           ellipsis = false,
           width = { fill = true },
           text = function(ctx) return ctx.kind end,
           highlight = function(ctx) return ctx.kind_hl end,
         },
-    
+
         label = {
           width = { fill = true, max = 60 },
           text = function(ctx) return ctx.label .. ctx.label_detail end,
@@ -2946,28 +2947,28 @@ COMPLETION MENU DRAW
             if ctx.label_detail then
               table.insert(highlights, { #ctx.label, #ctx.label + #ctx.label_detail, group = 'BlinkCmpLabelDetail' })
             end
-    
+
             -- characters matched on the label by the fuzzy matcher
             for _, idx in ipairs(ctx.label_matched_indices) do
               table.insert(highlights, { idx, idx + 1, group = 'BlinkCmpLabelMatch' })
             end
-    
+
             return highlights
           end,
         },
-    
+
         label_description = {
           width = { max = 30 },
           text = function(ctx) return ctx.label_description end,
           highlight = 'BlinkCmpLabelDescription',
         },
-    
+
         source_name = {
           width = { max = 30 },
           text = function(ctx) return ctx.source_name end,
           highlight = 'BlinkCmpSource',
         },
-    
+
         source_id = {
           width = { max = 30 },
           text = function(ctx) return ctx.source_id end,
@@ -3071,7 +3072,7 @@ SIGNATURE ~
         --   if condition then return { 'n', 's' } end
         --   return { 's', 'n' }
         -- end,
-    
+
         -- Disable if you run into performance issues
         treesitter_highlighting = true,
         show_documentation = false,
@@ -3093,12 +3094,12 @@ FUZZY ~
       --
       -- See the prebuilt_binaries section for controlling the download behavior
       implementation = 'prefer_rust_with_warning',
-    
+
       -- Allows for a number of typos relative to the length of the query
       -- Set this to 0 to match the behavior of fzf
       -- Note, this does not apply when using the Lua implementation.
       max_typos = function(keyword) return math.floor(#keyword / 4) end,
-    
+
       -- Frecency tracks the most recently/frequently used items and boosts the score of the item
       -- Note, this does not apply when using the Lua implementation.
       frecency = {
@@ -3112,11 +3113,11 @@ FUZZY ~
       },
       use_frecency = true, -- deprecated alias for frecency.enabled, will be removed in v2.0
       use_unsafe_no_lock = false, -- deprecated alias for frecency.unsafe_no_lock, will be removed in v2.0
-    
+
       -- Proximity bonus boosts the score of items matching nearby words
       -- Note, this does not apply when using the Lua implementation.
       use_proximity = true,
-    
+
       -- Controls which sorts to use and in which order, falling back to the next sort if the first one returns nil
       -- You may pass a function instead of a string to customize the sorting
       --
@@ -3124,25 +3125,25 @@ FUZZY ~
       sorts = {
         -- (optionally) always prioritize exact matches
         -- 'exact',
-    
+
         -- pass a function for custom behavior
         -- function(item_a, item_b)
         --   return item_a.score > item_b.score
         -- end,
-    
+
         'score',
         'sort_text',
       },
-    
+
       prebuilt_binaries = {
         -- Whether or not to automatically download a prebuilt binary from github. If this is set to `false`,
         -- you will need to manually build the fuzzy binary dependencies by running `cargo build --release`
         -- Disabled by default when `fuzzy.implementation = 'lua'`
         download = true,
-    
+
         -- Ignores mismatched version between the built binary and the current git sha, when building locally
         ignore_version_mismatch = false,
-    
+
         -- When downloading a prebuilt binary, force the downloader to resolve this version. If this is unset
         -- then the downloader will attempt to infer the version from the checked out git tag (if any).
         --
@@ -3151,21 +3152,21 @@ FUZZY ~
         --
         -- Beware that if the fuzzy matcher changes while tracking main then this may result in blink breaking.
         force_version = nil,
-    
+
         -- When downloading a prebuilt binary, force the downloader to use this system triple. If this is unset
         -- then the downloader will attempt to infer the system triple from `jit.os` and `jit.arch`.
         -- Check the latest release for all available system triples
         --
         -- Beware that if the fuzzy matcher changes while tracking main then this may result in blink breaking.
         force_system_triple = nil,
-    
+
         -- Extra arguments that will be passed to curl like { 'curl', ..extra_curl_args, ..built_in_args }
         extra_curl_args = {},
-    
+
         proxy = {
             -- When downloading a prebuilt binary, use the HTTPS_PROXY environment variable
             from_env = true,
-    
+
             -- When downloading a prebuilt binary, use this proxy URL. This will ignore the HTTPS_PROXY environment variable
             url = nil,
         },
@@ -3176,25 +3177,25 @@ FUZZY ~
 
 SOURCES ~
 
-See the |blink-cmp-mode-specific-configurations| for setting sources for
-`cmdline` and `term`.
+See the mode specific configurations for setting sources for `cmdline` and
+`term`.
 
 >lua
     sources = {
       -- Static list of providers to enable, or a function to dynamically enable/disable providers based on the context
       default = { 'lsp', 'path', 'snippets', 'buffer' },
-    
+
       -- You may also define providers per filetype
       per_filetype = {
         -- optionally inherit from the `default` sources
         -- lua = { inherit_defaults = true, 'lsp', 'path' },
         -- vim = { inherit_defaults = true, 'cmdline' },
       },
-    
+
       -- Function to use when transforming the items before they're returned for all providers
       -- The default will lower the score for snippets to sort them lower in the list
       transform_items = function(_, items) return items end,
-    
+
       -- Minimum number of characters in the keyword to trigger all providers
       -- May also be `function(ctx: blink.cmp.Context): number`
       min_keyword_length = 0,
@@ -3214,7 +3215,7 @@ PROVIDERS
         -- You may want to set the score_offset of the buffer source to a lower value, such as -5 in this case
         fallbacks = { 'buffer' },
         opts = { tailwind_color_icon = '██' },
-    
+
         --- These properties apply to !!ALL sources!!
         --- NOTE: All of these options may be functions to get dynamic behavior
         --- See the type definitions for more information
@@ -3229,14 +3230,14 @@ PROVIDERS
         -- May also be a function(ctx: blink.cmp.Context): number
         -- To ignore this property when manually showing the menu, set it like:
         -- min_keyword_length = function(ctx) return ctx.trigger.initial_kind == 'manual' and 0 or 1 end
-        min_keyword_length = 0, 
+        min_keyword_length = 0,
         -- If this provider returns 0 items, it will fallback to these providers.
         -- If multiple providers fallback to the same provider, all of the providers must return 0 items for it to fallback
         fallbacks = {},
         score_offset = 0, -- Boost/penalize the score of the items
         override = nil, -- Override the source's functions
       },
-    
+
       path = {
         module = 'blink.cmp.sources.path',
         score_offset = 3,
@@ -3252,11 +3253,11 @@ PROVIDERS
           max_entries = 10000,
         }
       },
-    
+
       snippets = {
         module = 'blink.cmp.sources.snippets',
         score_offset = -1, -- receives a -3 from top level snippets.score_offset
-    
+
         -- For `snippets.preset == 'default'`
         opts = {
           friendly_snippets = true,
@@ -3272,7 +3273,7 @@ PROVIDERS
           -- Whether to put the snippet description in the label description
           use_label_description = false,
         }
-    
+
         -- For `snippets.preset == 'luasnip'`
         opts = {
           -- Whether to use show_condition for filtering snippets
@@ -3282,7 +3283,7 @@ PROVIDERS
           -- Whether to put the snippet description in the label description
           use_label_description = false,
         }
-    
+
         -- For `snippets.preset == 'mini_snippets'`
         opts = {
           -- Whether to use a cache for completion items
@@ -3290,11 +3291,11 @@ PROVIDERS
           -- Whether to put the snippet description in the label description
           use_label_description = false,
         }
-    
+
         -- For `snippets.preset == 'vsnip'`
         opts = {}
       },
-    
+
       buffer = {
         module = 'blink.cmp.sources.buffer',
         score_offset = -3,
@@ -3327,11 +3328,11 @@ PROVIDERS
           enable_in_ex_commands = false,
         }
       },
-    
+
       cmdline = {
         module = 'blink.cmp.sources.cmdline',
       },
-    
+
       omni = {
         module = 'blink.cmp.sources.complete_func',
         enabled = function() return vim.bo.omnifunc ~= 'v:lua.vim.lsp.omnifunc' end,
@@ -3361,24 +3362,24 @@ APPEARANCE ~
         Method = '󰊕',
         Function = '󰊕',
         Constructor = '󰒓',
-    
+
         Field = '󰜢',
         Variable = '󰆦',
         Property = '󰖷',
-    
+
         Class = '󱡠',
         Interface = '󱡠',
         Struct = '󱡠',
         Module = '󰅩',
-    
+
         Unit = '󰪚',
         Value = '󰦨',
         Enum = '󰦨',
         EnumMember = '󰦨',
-    
+
         Keyword = '󰻾',
         Constant = '󰏿',
-    
+
         Snippet = '󱄽',
         Color = '󰏘',
         File = '󰈔',
@@ -3407,12 +3408,12 @@ CMDLINE
       -- use 'inherit' to inherit mappings from top level `keymap` config
       keymap = { preset = 'cmdline' },
       sources = { 'buffer', 'cmdline' },
-    
+
       -- OR explicitly configure per cmd type
       -- This ends up being equivalent to above since the sources disable themselves automatically
       -- when not available. You may override their `enabled` functions via
       -- `sources.providers.cmdline.override.enabled = function() return your_logic end`
-    
+
       -- sources = function()
       --   local type = vim.fn.getcmdtype()
       --   -- Search forward and backward
@@ -3421,7 +3422,7 @@ CMDLINE
       --   if type == ':' or type == '@' then return { 'cmdline', 'buffer' } end
       --   return {}
       -- end,
-    
+
       completion = {
         trigger = {
           show_on_blocked_trigger_characters = {},
@@ -3492,7 +3493,7 @@ matching the behavior of the built-in `cmdline` completion:
 - `<C-n>` for next item, `<C-p>` for previous item
 - `<C-y>` accepts the current item
 - `<C-e>` cancels the completion
-- When noice.nvim <https://github.com/folke/noice.nvim> is detected, ghost text will be shown, see the |blink-cmp-ghost-text| section below
+- When noice.nvim <https://github.com/folke/noice.nvim> is detected, ghost text will be shown, see the ghost text section below
 
 See the reference configuration <../configuration/reference.md#cmdline> for the
 complete list of options.
@@ -3602,8 +3603,8 @@ ARCHITECTURE                              *blink-cmp-development-architecture*
 
 The plugin use a 4 stage pipeline: trigger -> sources -> fuzzy -> render 1.
 **Trigger:** Controls when to request completion items from the sources and
-provides a context downstream with the current query (e.g. `hello.wo|`, the
-query would be `wo`) and the treesitter object under the cursor (e.g. for
+provides a context downstream with the current query (e.g. `hello.wo|`, the
+query would be `wo`) and the treesitter object under the cursor (e.g. for
 intelligently enabling/disabling sources). It respects trigger characters
 passed by the LSP (or any other source) and includes it in the context for
 sending to the LSP. 2. **Sources:** Provides a common interface for and merges
@@ -3738,31 +3739,31 @@ when pointing to a directory):
     --- @module 'blink.cmp'
     --- @class blink.cmp.Source
     local source = {}
-    
+
     -- `opts` table comes from `sources.providers.your_provider.opts`
     -- You may also accept a second argument `config`, to get the full
     -- `sources.providers.your_provider` table
     function source.new(opts)
       vim.validate('your-source.opts.some_option', opts.some_option, { 'string' })
       vim.validate('your-source.opts.optional_option', opts.optional_option, { 'string' }, true)
-    
+
       local self = setmetatable({}, { __index = source })
       self.opts = opts
       return self
     end
-    
+
     -- (Optional) Enable the source in specific contexts only
     function source:enabled() return vim.bo.filetype == 'lua' end
-    
+
     -- (Optional) Non-alphanumeric characters that trigger the source
     function source:get_trigger_characters() return { '.' } end
-    
+
     function source:get_completions(ctx, callback)
       -- ctx (context) contains the current keyword, cursor position, bufnr, etc.
-    
+
       -- You should never filter items based on the keyword, since blink.cmp will
       -- do this for you
-    
+
       -- https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#completionItem
       --- @type lsp.CompletionItem[]
       local items = {}
@@ -3774,13 +3775,13 @@ when pointing to a directory):
           -- (Optional) Item kind, where `Function` and `Method` will receive
           -- auto brackets automatically
           kind = require('blink.cmp.types').CompletionItemKind.Text,
-    
+
           -- (Optional) Text to fuzzy match against
           filterText = 'bar',
           -- (Optional) Text to use for sorting. You may use a layout like
           -- 'aaaa', 'aaab', 'aaac', ... to control the order of the items
           sortText = 'baz',
-    
+
           -- Text to be inserted when accepting the item using ONE of:
           --
           -- (Recommended) Control the exact range of text that will be replaced
@@ -3801,13 +3802,13 @@ when pointing to a directory):
           -- May be Snippet or PlainText. Works with both `textEdit` and `insertText`
           -- https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#snippet_syntax
           insertTextFormat = vim.lsp.protocol.InsertTextFormat.PlainText,
-    
+
           -- There are some other fields you may want to explore which are blink.cmp
           -- specific, such as `score_offset` (blink.cmp.CompletionItem)
         }
         table.insert(items, item)
       end
-    
+
       -- The callback _MUST_ be called at least once. The first time it's called,
       -- blink.cmp will show the results in the completion menu. Subsequent calls
       -- will append the results to the menu to support streaming results.
@@ -3827,12 +3828,12 @@ when pointing to a directory):
         -- new items (excluding `-` and `_`)
         is_incomplete_forward = false,
       })
-    
+
       -- (Optional) Return a function which cancels the request
       -- If you have long running requests, it's essential you support cancellation
       return function() end
     end
-    
+
     -- (Optional) Before accepting the item or showing documentation, blink.cmp will call this function
     -- so you may avoid calculating expensive fields (e.g. documentation) for only when they're actually needed
     -- Note only some fields may be resolved lazily. You may check the LSP capabilities for a complete list:
@@ -3840,13 +3841,13 @@ when pointing to a directory):
     -- At the time of writing: 'documentation', 'detail', 'additionalTextEdits', 'command', 'data'
     function source:resolve(item, callback)
       item = vim.deepcopy(item)
-    
+
       -- Shown in the documentation window (<C-space> when menu open by default)
       item.documentation = {
         kind = 'markdown',
         value = '# Foo\n\nBar',
       }
-    
+
       -- Additional edits to make to the document, such as for auto-imports
       item.additionalTextEdits = {
         {
@@ -3857,10 +3858,10 @@ when pointing to a directory):
           },
         },
       }
-    
+
       callback(item)
     end
-    
+
     -- (Optional) Called immediately after applying the item's textEdit/insertText
     -- Only useful when you want to customize how items are accepted,
     -- beyond what's possible with `textEdit` and `additionalTextEdits`
@@ -3868,11 +3869,11 @@ when pointing to a directory):
       -- When you provide an `execute` function, your source must handle the execution
       -- of the item itself, but you may use the default implementation at any time
       default_implementation()
-    
+
       -- The callback _MUST_ be called once
       callback()
     end
-    
+
     return source
 <
 
