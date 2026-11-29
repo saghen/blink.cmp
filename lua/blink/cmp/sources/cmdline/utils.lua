@@ -98,7 +98,7 @@ function utils.is_path_completion(completion_type, line)
   if completion_type == 'shellcmd' then
     -- Treat :!<path> as path completion when the first shellcmd argument looks like a path
     local token = line:sub(2):match('^%s*(%S+)')
-    if token and token:match('^[~./]') then return true end
+    if token and (token:match('^~') or token:find('[/\\]')) then return true end
   end
 
   return false
