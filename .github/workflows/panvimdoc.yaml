@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-      - uses: kdheepak/panvimdoc@d5aa723b69582b89ff16d86e2e93e735e1ae4ad5 # v6.1.0
+      - uses: kdheepak/panvimdoc@8f3516748b91816e5985032f008c993fa7264f88 # v6.2.0
         with:
           vimdoc: blink-cmp
           pandoc: doc/vimdoc.md
