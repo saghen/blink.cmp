@@ -63,7 +63,7 @@ FEATURES                                     *blink-cmp-introduction-features*
 - Terminal completion </modes/term> (0.11+ only! No source for shell completions exists yet, contributions welcome!)
 
 
-COMPARED TO BUILT-IN COMPLETION*blink-cmp-introduction-compared-to-built-in-completion*
+COMPARED TO BUILT-IN COMPLETION *blink-cmp-introduction-compared-to-built-in-completion*
 
 - Typo resistant fuzzy matching
     - Smarter scoring <https://github.com/saghen/frizbee#algorithm>
@@ -1000,7 +1000,7 @@ If you’re looking for how to change the appearance of the completion menu,
 check out the menu draw configuration <./completion#menu-draw>.
 
 
-HIGHLIGHT GROUPS ~
+HIGHLIGHT GROUPS                *blink-cmp-config-appearance-highlight-groups*
 
   ------------------------------------------------------------------------------------------------------
   Group                                  Default                       Description
@@ -1071,7 +1071,7 @@ have a better experience viewing the docs on that website:
 https://cmp.saghen.dev/configuration/completion
 
 
-KEYWORD  ~
+KEYWORD                                 *blink-cmp-config-completion-keyword-*
 
 Controls what the plugin considers to be a keyword, used for fuzzy matching and
 triggering completions. Most notably, the `range` option controls whether the
@@ -1087,7 +1087,7 @@ before the cursor.
 <
 
 
-TRIGGER  ~
+TRIGGER                                 *blink-cmp-config-completion-trigger-*
 
 Controls when to request completion items from the sources and show the
 completion menu. The following options are available, excluding their `show_on`
@@ -1151,7 +1151,7 @@ trigger character.
 <
 
 
-LIST  ~
+LIST                                       *blink-cmp-config-completion-list-*
 
 Manages the completion list and its behavior when selecting items. The most
 commonly changed option is `selection.preselect/auto_insert`, which controls
@@ -1247,7 +1247,7 @@ To control the selection behavior dynamically, pass a function to
 <
 
 
-ACCEPT  ~
+ACCEPT                                   *blink-cmp-config-completion-accept-*
 
 Manages the behavior when accepting an item in the completion menu.
 
@@ -1269,7 +1269,7 @@ If brackets are showing when you don’t expect them, try disabling
 default!
 
 
-MENU  ~
+MENU                                       *blink-cmp-config-completion-menu-*
 
 Manages the appearance of the completion menu. You may prevent the menu from
 automatically showing by setting `completion.menu.auto_show = false` and
@@ -1356,7 +1356,7 @@ takes this a step further by including context around the item before
 highlighting.
 
 
-DOCUMENTATION  ~
+DOCUMENTATION                     *blink-cmp-config-completion-documentation-*
 
 By default, the documentation window will only show when triggered by the
 `show_documentation` keymap command. However, you may add the following
@@ -1375,7 +1375,7 @@ documentation, you may try setting
 override the drawing of the window via `completion.documentation.draw`.
 
 
-GHOST TEXT  ~
+GHOST TEXT                           *blink-cmp-config-completion-ghost-text-*
 
 Ghost text shows a preview of the currently selected item as virtual text
 inline. You may want to try setting `completion.menu.auto_show = false` and
@@ -1399,7 +1399,7 @@ Blink uses a SIMD fuzzy matcher called frizbee
 while ignoring typos. Check out the repo for more information!
 
 
-RUST VS LUA IMPLEMENTATION ~
+RUST VS LUA IMPLEMENTATION *blink-cmp-config-fuzzy-rust-vs-lua-implementation*
 
 Prebuilt binaries are included in the releases and automatically downloaded
 when on a release tag (see below). However, for unsupported systems or when the
@@ -1435,7 +1435,7 @@ fuzzy matcher!
 - Frecency
 
 
-INSTALLATION ~
+INSTALLATION                             *blink-cmp-config-fuzzy-installation*
 
 
 PREBUILT BINARIES (DEFAULT ON A RELEASE TAG)
@@ -1481,7 +1481,7 @@ When on `main`, it’s highly recommended to build from source via
 `lazy.nvim` for example).
 
 
-CONFIGURATION ~
+CONFIGURATION                           *blink-cmp-config-fuzzy-configuration*
 
 See the fuzzy section of the reference configuration <./reference.md#fuzzy>.
 For recipes, see the recipes section <../recipes.md#fuzzy-sorting-filtering>.
@@ -1589,7 +1589,7 @@ Vim mode. You can use presets (predefined sensible mappings) or define your own
 mappings.
 
 
-DEFAULT CONFIGURATION ~
+DEFAULT CONFIGURATION          *blink-cmp-config-keymap-default-configuration*
 
 >lua
     -- Insert/Select mode
@@ -1611,10 +1611,10 @@ DEFAULT CONFIGURATION ~
 <
 
 
-PRESETS OVERVIEW ~
+PRESETS OVERVIEW                    *blink-cmp-config-keymap-presets-overview*
 
-Choose any available preset that suits you best. See all available presets for
-a complete list of key mappings.
+Choose any available preset that suits you best. See all available presets
+|blink-cmp-config-keymap-presets| for a complete list of key mappings.
 
 Special presets:
 
@@ -1646,7 +1646,7 @@ See cmdline documentation <../modes/cmdline.md> and terminal documentation
 <../modes/term.md> for more details.
 
 
-MAPPING SYNTAX ~
+MAPPING SYNTAX                        *blink-cmp-config-keymap-mapping-syntax*
 
 >lua
     ['<key>'] = { action1, action2, action3 }
@@ -1700,7 +1700,7 @@ Example with conditional logic:
 <
 
 
-FULL EXAMPLE ~
+FULL EXAMPLE                            *blink-cmp-config-keymap-full-example*
 
 >lua
     keymap = {
@@ -1742,7 +1742,7 @@ FULL EXAMPLE ~
 <
 
 
-COMMANDS ~
+COMMANDS                                    *blink-cmp-config-keymap-commands*
 
 This lists all available **blink.cmp** commands, grouped by category for
 clarity. Click any command below to expand its full details, parameters, and
@@ -2165,7 +2165,7 @@ Runs the next non-blink keymap (not built-in behavior).
 No parameters. :::
 
 
-PRESETS ~
+PRESETS                                      *blink-cmp-config-keymap-presets*
 
 
 DEFAULT
@@ -2284,7 +2284,7 @@ You may want to set `signature.window.show_documentation = true` to show the
 documentation in addition to the signature.
 
 
-KEYMAP ~
+KEYMAP                                     *blink-cmp-config-signature-keymap*
 
 See the keymap documentation <./keymap.md#commands> for a full list of
 commands. By default, the `scroll_signature_up`, `scroll_signature_down`,
@@ -2310,11 +2310,12 @@ Blink uses the `vim.snippet` API by default for expanding and navigating
 snippets. The built-in `snippets` source will load friendly-snippets
 <https://github.com/rafamadriz/friendly-snippets>, if available, and load any
 snippets found at `~/.config/nvim/snippets/`. For use with Luasnip, see the
-Luasnip section. For use with mini.snippets, see the mini.snippets section. For
-use with vim-vsnip, see the vim-vsnip section.
+Luasnip section |blink-cmp-config-snippets-luasnip|. For use with
+mini.snippets, see the mini.snippets section. For use with vim-vsnip, see the
+vim-vsnip section |blink-cmp-config-snippets-vim-vsnip|.
 
 
-FRIENDLY SNIPPETS ~
+FRIENDLY SNIPPETS                *blink-cmp-config-snippets-friendly-snippets*
 
 When using the built-in `vim.snippet` snippet engine, friendly-snippets
 <https://github.com/rafamadriz/friendly-snippets> will be automatically loaded,
@@ -2366,7 +2367,7 @@ filtered out.
 <
 
 
-CUSTOM SNIPPETS ~
+CUSTOM SNIPPETS                    *blink-cmp-config-snippets-custom-snippets*
 
 By default, the `snippets` source will check `~/.config/nvim/snippets` for your
 custom snippets, but you may add additional folders via
@@ -2412,7 +2413,7 @@ Here’s an example, using the linux/mac path for the neovim configuration:
 <
 
 
-LUASNIP ~
+LUASNIP                                    *blink-cmp-config-snippets-luasnip*
 
 >lua
     {
@@ -2429,7 +2430,7 @@ LUASNIP ~
 <
 
 
-MINI.SNIPPETS ~
+MINI.SNIPPETS                        *blink-cmp-config-snippets-mini.snippets*
 
 >lua
     {
@@ -2446,7 +2447,7 @@ MINI.SNIPPETS ~
 <
 
 
-VIM-VSNIP ~
+VIM-VSNIP                                *blink-cmp-config-snippets-vim-vsnip*
 
 >lua
     {
@@ -2463,7 +2464,7 @@ VIM-VSNIP ~
 <
 
 
-DISABLE ALL SNIPPETS ~
+DISABLE ALL SNIPPETS          *blink-cmp-config-snippets-disable-all-snippets*
 
 >lua
     sources.transform_items = function(_, items)
@@ -2524,11 +2525,12 @@ SOURCES                                             *blink-cmp-config-sources*
 Blink provides a sources interface, modelled after LSPs, for getting completion
 items, trigger characters, documentation and signature help. The `lsp`, `path`,
 `snippets`, `buffer`, and `omni` sources are built-in. You may add additional
-community sources as well. Check out the source boilerplate
-<../development/source-boilerplate.md> to learn how to write your own!
+|blink-cmp-config-sources-community-sources| as well. Check out the source
+boilerplate <../development/source-boilerplate.md> to learn how to write your
+own!
 
 
-PROVIDERS ~
+PROVIDERS                                 *blink-cmp-config-sources-providers*
 
 Sources are configured via the `sources.providers` table, where each `id`
 (`key`) must have a `name` and `module` field. The `id` (`key`) may be used in
@@ -2601,7 +2603,7 @@ returns no items. You may always show the buffer source via:
 <
 
 
-TERMINAL AND CMDLINE SOURCES ~
+TERMINAL AND CMDLINE SOURCES *blink-cmp-config-sources-terminal-and-cmdline-sources*
 
 
 You may use `cmdline` and `term` sources via the `cmdline.sources` and
@@ -2611,7 +2613,7 @@ the moment, contributions welcome
 <https://github.com/Saghen/blink.cmp/issues/1149>!
 
 
-USING NVIM-CMP SOURCES ~
+USING NVIM-CMP SOURCES       *blink-cmp-config-sources-using-nvim-cmp-sources*
 
 Blink can use `nvim-cmp` sources through a compatibility layer developed by
 stefanboca <https://github.com/stefanboca>: blink.compat
@@ -2619,13 +2621,13 @@ stefanboca <https://github.com/stefanboca>: blink.compat
 `blink.compat` in that repo
 
 
-CHECKING STATUS OF SOURCES PROVIDERS ~
+CHECKING STATUS OF SOURCES PROVIDERS *blink-cmp-config-sources-checking-status-of-sources-providers*
 
 The command `:BlinkCmp status` can be used to view which sources providers are
 enabled or not enabled.
 
 
-COMMUNITY SOURCES ~
+COMMUNITY SOURCES                 *blink-cmp-config-sources-community-sources*
 
 
 Here is a non-exhaustive list of third-party plugins providing additional
@@ -2697,7 +2699,7 @@ REFERENCE                                         *blink-cmp-config-reference*
 <
 
 
-SNIPPETS ~
+SNIPPETS                                 *blink-cmp-config-reference-snippets*
 
 >lua
     snippets = {
@@ -2711,7 +2713,7 @@ SNIPPETS ~
 <
 
 
-COMPLETION ~
+COMPLETION                             *blink-cmp-config-reference-completion*
 
 
 COMPLETION KEYWORD
@@ -3035,7 +3037,7 @@ COMPLETION GHOST TEXT
 <
 
 
-SIGNATURE ~
+SIGNATURE                               *blink-cmp-config-reference-signature*
 
 >lua
     -- Experimental signature help support
@@ -3081,7 +3083,7 @@ SIGNATURE ~
 <
 
 
-FUZZY ~
+FUZZY                                       *blink-cmp-config-reference-fuzzy*
 
 >lua
     fuzzy = {
@@ -3175,10 +3177,10 @@ FUZZY ~
 <
 
 
-SOURCES ~
+SOURCES                                   *blink-cmp-config-reference-sources*
 
-See the mode specific configurations for setting sources for `cmdline` and
-`term`.
+See the mode specific configurations |blink-cmp-config-reference-mode-specific|
+for setting sources for `cmdline` and `term`.
 
 >lua
     sources = {
@@ -3345,7 +3347,7 @@ PROVIDERS
 <
 
 
-APPEARANCE ~
+APPEARANCE                             *blink-cmp-config-reference-appearance*
 
 >lua
     appearance = {
@@ -3393,7 +3395,7 @@ APPEARANCE ~
 <
 
 
-MODE SPECIFIC ~
+MODE SPECIFIC                       *blink-cmp-config-reference-mode-specific*
 
 You may set configurations which will override the default configuration,
 specifically for that mode. Only properties in the top level config that
@@ -3493,19 +3495,19 @@ matching the behavior of the built-in `cmdline` completion:
 - `<C-n>` for next item, `<C-p>` for previous item
 - `<C-y>` accepts the current item
 - `<C-e>` cancels the completion
-- When noice.nvim <https://github.com/folke/noice.nvim> is detected, ghost text will be shown, see the ghost text section below
+- When noice.nvim <https://github.com/folke/noice.nvim> is detected, ghost text will be shown, see the |blink-cmp-modes-command-line-(cmdline)-ghost-text| section below
 
 See the reference configuration <../configuration/reference.md#cmdline> for the
 complete list of options.
 
 
-KEYMAP PRESET ~
+KEYMAP PRESET           *blink-cmp-modes-command-line-(cmdline)-keymap-preset*
 
 See the list of predefined commands in the keymap documentation
 <../configuration/keymap.md#cmdline>.
 
 
-GHOST TEXT ~
+GHOST TEXT                 *blink-cmp-modes-command-line-(cmdline)-ghost-text*
 
 When noice.nvim <https://github.com/folke/noice.nvim> is detected, ghost text
 will be shown, likely similar to your terminal shell completions. Pressing
@@ -3518,7 +3520,7 @@ will be shown, likely similar to your terminal shell completions. Pressing
 <
 
 
-SHOW MENU AUTOMATICALLY ~
+SHOW MENU AUTOMATICALLY *blink-cmp-modes-command-line-(cmdline)-show-menu-automatically*
 
 By default, the completion menu will not be shown automatically. You may set
 `cmdline.completion.menu.auto_show = true` to have it appear automatically.
@@ -3555,7 +3557,7 @@ when searching or using other input menus.
 <
 
 
-ENTER KEYMAP ~
+ENTER KEYMAP             *blink-cmp-modes-command-line-(cmdline)-enter-keymap*
 
 When using `<Enter>` (`<CR>`) to accept the current item, you may want to
 accept the completion item and immediately execute the command. You can achieve
@@ -3632,7 +3634,7 @@ highlighting.
 LSP SUPPORT TRACKER                *blink-cmp-development-lsp-support-tracker*
 
 
-COMPLETION ITEMS ~
+COMPLETION ITEMS  *blink-cmp-development-lsp-support-tracker-completion-items*
 
 - ☒ `completionItem/resolve`
 
