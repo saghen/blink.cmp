@@ -9,7 +9,7 @@
 --- @field items blink.cmp.CompletionItem[]
 --- @field selected_item_idx? integer
 --- @field is_explicitly_selected boolean
---- @field preview_undo? { text_edit: lsp.TextEdit, pos_before?: vim.Pos, pos_after: vim.Pos }
+--- @field preview_undo? { text_edit: lsp.TextEdit, pos_before: vim.Pos, pos_after: vim.Pos }
 ---
 --- @field show fun(context: blink.cmp.Context, items: table<string, blink.cmp.CompletionItem[]>)
 --- @field fuzzy fun(context: blink.cmp.Context, items: table<string, blink.cmp.CompletionItem[]>): blink.cmp.CompletionItem[]
@@ -341,10 +341,7 @@ function list.undo_preview()
   local new_pos = context.get_pos()
   text_edit = text_edits_lib.compensate_for_cursor_movement(text_edit, old_pos, new_pos)
 
-  require('blink.cmp.lib.text_edits').apply(text_edit)
-  if list.preview_undo.pos_before ~= nil then
-    require('blink.cmp.completion.trigger.context').set_cursor(list.preview_undo.pos_before)
-  end
+  text_edits_lib.apply(text_edit, nil, list.preview_undo.pos_before)
 
   list.preview_undo = nil
 end
