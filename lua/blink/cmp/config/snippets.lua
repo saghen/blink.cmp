@@ -70,6 +70,12 @@ return {
       luasnip = function(direction)
         local ls = require('luasnip')
         if is_hidden_snippet() then return ls.expand_or_jump() end
+        if direction == -1 then
+          local types = require('luasnip.util.types')
+          local destination = ls.jump_destination(-1)
+          -- Avoid jumping to the exit node which lands before the snippet
+          if not destination or destination.type == types.exitNode then return true end
+        end
         return ls.jumpable(direction) and ls.jump(direction)
       end,
       mini_snippets = function(direction)
