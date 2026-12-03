@@ -367,7 +367,7 @@ local opts = {
 nvim.set_keymap('i', dot_repeat_hack_name, '', opts)
 nvim.set_keymap('n', dot_repeat_hack_name, '', opts)
 nvim.set_keymap('s', dot_repeat_hack_name, '', opts)
-nvim.set_keymap('v', dot_repeat_hack_name, '', opts)
+nvim.set_keymap('x', dot_repeat_hack_name, '', opts)
 nvim.set_keymap('c', dot_repeat_hack_name, '', opts)
 nvim.set_keymap('t', dot_repeat_hack_name, '', opts)
 
