@@ -127,6 +127,7 @@ pub fn fuzzy<'a>(
         .into_iter()
         .map(|mtch| {
             let frecency_score = frecency
+                .filter(|_| opts.use_frecency)
                 .map(|frecency| {
                     frecency
                         .get_score(&(&haystack[mtch.index as usize]).into())
