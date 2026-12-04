@@ -27,7 +27,7 @@ end
 --- @return boolean
 function utils.is_command_line(types)
   local mode = vim.api.nvim_get_mode().mode
-  if mode ~= 'c' and vim.fn.win_gettype() ~= 'command' then return false end
+  if mode ~= 'c' and vim.fn.getcmdwintype() == '' then return false end
 
   if not types or #types == 0 then return true end
 
@@ -117,7 +117,7 @@ function utils.is_path_completion(completion_type, line)
   if completion_type == 'shellcmd' then
     -- Treat :!<path> as path completion when the first shellcmd argument looks like a path
     local token = line:sub(2):match('^%s*(%S+)')
-    if token and token:match('^[~./]') then return true end
+    if token and (token:match('^~') or token:find('[/\\]')) then return true end
   end
 
   return false
@@ -200,7 +200,7 @@ function utils.get_completions(pattern, type, completion_type)
     if vim.fn.has('win32') == 1 then
       separator = ';'
       -- Remove System32 folder on native Windows
-      filter_fn = function(part) return not part:lower():match('^[a-z]:\\windows\\system32$') end
+      filter_fn = function(part) return not part:lower():match('^[a-z]:[/\\]windows[/\\]system32[/\\]?$') end
     elseif vim.fn.has('wsl') == 1 then
       separator = ':'
       -- Remove all Windows filesystem mounts on WSL
