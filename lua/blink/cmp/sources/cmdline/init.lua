@@ -27,7 +27,9 @@ function cmdline:get_completions(context, callback)
 
   local is_path_completion = utils.is_path_completion(completion_type, context.line)
   local is_buffer_completion = vim.tbl_contains(constants.completion_types.buffer, completion_type)
-  local is_filename_modifier_completion = utils.contains_filename_modifiers(context.line, completion_type)
+  -- input() prompts get their items from the prompt's own completion, so `%`/`#` are just literal text there
+  local is_filename_modifier_completion = not utils.is_command_line({ '@' })
+    and utils.contains_filename_modifiers(context.line, completion_type)
   local is_wildcard_completion = utils.contains_wildcard(context.line)
   local is_man_completion = completion_type == '' and context.line:match('^Man ')
 
