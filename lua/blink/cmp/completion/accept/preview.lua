@@ -1,8 +1,8 @@
 local nvim = require('blink.lib.nvim')
-local utils = require('blink.cmp.lib.utils')
+local context = require('blink.cmp.completion.trigger.context')
 
 --- @param item blink.cmp.CompletionItem
---- @return lsp.TextEdit, vim.Pos?
+--- @return lsp.TextEdit, vim.Pos
 local function preview(item)
   local text_edits_lib = require('blink.cmp.lib.text_edits')
   local text_edit = text_edits_lib.get_from_item(item)
@@ -17,7 +17,7 @@ local function preview(item)
   -- only keep the first line.
   text_edit.newText = vim.split(text_edit.newText, '\n', { plain = true, trimempty = true })[1] or '' -- vim.split returns an empty list if the string was empty, making [1] nil
 
-  local original_pos = utils.get_vim_pos_cursor(0)
+  local original_pos = context.get_pos()
   local cursor_pos = {
     text_edit.range.start.line + 1,
     text_edit.range.start.character + #text_edit.newText,
@@ -26,15 +26,10 @@ local function preview(item)
   local undo_text_edit = text_edits_lib.get_undo_text_edit(text_edit)
   text_edits_lib.apply(text_edit)
 
-  local cursor_moved = false
-
   -- TODO: remove when text_edits_lib.apply begins setting cursor position
-  if nvim.get_mode().mode ~= 'c' then
-    nvim.win_set_cursor(0, cursor_pos)
-    cursor_moved = true
-  end
+  if nvim.get_mode().mode ~= 'c' then nvim.win_set_cursor(0, cursor_pos) end
 
-  return undo_text_edit, cursor_moved and original_pos or nil
+  return undo_text_edit, original_pos
 end
 
 return preview
