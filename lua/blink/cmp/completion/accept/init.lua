@@ -94,9 +94,12 @@ local function accept(ctx, item, callback)
 
   -- Start the resolve immediately since text changes can invalidate the item
   -- with some LSPs (e.g. rust-analyzer) causing them to return the item as-is
-  -- without, e.g. auto-imports
+  -- without, e.g. auto-imports. Always resolve afresh here: an earlier resolve
+  -- (e.g. from prefetching or the documentation window) may have run while an
+  -- `auto_insert` preview was applied to the buffer and been cached without
+  -- those edits, even though the preview has been undone by now (see `list.accept`)
   sources
-    .resolve(ctx, item)
+    .resolve(ctx, item, { fresh = true })
     -- Some LSPs may take a long time to resolve the item, so we timeout
     :timeout(
       require('blink.cmp.config').completion.accept.resolve_timeout_ms
