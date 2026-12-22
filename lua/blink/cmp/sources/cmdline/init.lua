@@ -25,10 +25,10 @@ function cmdline:get_trigger_characters() return { ' ', '.', '#', '&', '-', '=',
 function cmdline:get_completions(context, callback)
   local completion_type = utils.get_completion_type(context)
 
+  local is_input_mode = utils.is_command_line({ '@' })
   local is_path_completion = utils.is_path_completion(completion_type, context.line)
   local is_buffer_completion = vim.tbl_contains(constants.completion_types.buffer, completion_type)
-  -- input() prompts get their items from the prompt's own completion, so `%`/`#` are just literal text there
-  local is_filename_modifier_completion = not utils.is_command_line({ '@' })
+  local is_filename_modifier_completion = not is_input_mode
     and utils.contains_filename_modifiers(context.line, completion_type)
   local is_wildcard_completion = utils.contains_wildcard(context.line)
   local is_man_completion = completion_type == '' and context.line:match('^Man ')
@@ -85,7 +85,7 @@ function cmdline:get_completions(context, callback)
       local completions = {}
 
       -- Input mode (vim.fn.input())
-      if utils.is_command_line({ '@' }) then
+      if is_input_mode then
         local completion_args = vim.split(completion_type, ',', { plain = true })
         local custom_type = completion_args[1] or ''
         local completion_func = completion_args[2] or ''
