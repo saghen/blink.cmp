@@ -71,7 +71,22 @@ local function process_response(context, client, res)
 
     -- set defaults
     for key, value in pairs(res.itemDefaults or {}) do
-      if known_defaults[key] then item[key] = item[key] or value end
+      if known_defaults[key] then
+        -- `data` may be split between the item and itemDefaults, in which case they must be
+        -- merged together, with the item's own `data` taking precedence over the defaults.
+        -- See the `applyKind` field in the LSP spec: https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_completion
+        if
+          key == 'data'
+          and res.applyKind
+          and res.applyKind.data == vim.lsp.protocol.ApplyKind.Merge
+          and type(value) == 'table'
+          and type(item.data) == 'table'
+        then
+          item.data = vim.tbl_extend('force', value, item.data)
+        else
+          item[key] = item[key] or value
+        end
+      end
     end
 
     if default_edit_range and item.textEdit == nil then
