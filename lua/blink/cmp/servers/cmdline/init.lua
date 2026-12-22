@@ -74,7 +74,8 @@ local function complete(req)
 
   local is_path_completion = utils.is_path_completion(completion_type, line)
   local is_buffer_completion = vim.tbl_contains(constants.completion_types.buffer, completion_type)
-  local is_filename_modifier_completion = utils.contains_filename_modifiers(line, completion_type)
+  local is_filename_modifier_completion = req.cmdtype ~= '@'
+    and utils.contains_filename_modifiers(line, completion_type)
   local is_wildcard_completion = utils.contains_wildcard(line)
   local is_man_completion = completion_type == '' and line:match('^Man ') ~= nil
 
