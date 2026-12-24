@@ -53,7 +53,7 @@ function health.report_servers()
 
   local attached = vim.tbl_map(
     function(client) return client.name end,
-    vim.lsp.get_clients({ bufnr = 0, method = 'textDocument/completion' })
+    vim.lsp.get_clients({ bufnr = vim.fn.bufnr('#'), method = 'textDocument/completion' })
   )
   vim.health.info(
     'Completion clients attached to the current buffer: ' .. (#attached > 0 and table.concat(attached, ', ') or 'none')
