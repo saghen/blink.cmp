@@ -399,7 +399,7 @@ local function complete(req)
 end
 
 return lsp.server({
-  name = 'blink_cmp_cmdline',
+  name = 'blink_cmdline',
   capabilities = {
     completionProvider = { triggerCharacters = { ' ', '.', '#', '&', '-', '=', '/', ':', '!', '%', '~' } },
   },

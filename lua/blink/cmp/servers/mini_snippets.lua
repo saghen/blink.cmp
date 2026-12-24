@@ -1,7 +1,7 @@
 --- mini.snippets snippets as completion items. Bodies are LSP snippet text, expanded by the detected
 --- snippet engine (mini.snippets itself when loaded).
 ---
---- Configure via `vim.lsp.config('blink_cmp_mini_snippets', { settings = { ... } })`.
+--- Configure via `vim.lsp.config('blink_mini_snippets', { settings = { ... } })`.
 
 local lib = require('blink.lib')
 local lsp = require('blink.lib.lsp')
@@ -65,7 +65,7 @@ local function get_completion_items(cache, use_label_description)
 end
 
 return lsp.server({
-  name = 'blink_cmp_mini_snippets',
+  name = 'blink_mini_snippets',
   capabilities = { completionProvider = { resolveProvider = true } },
 
   settings = require('blink.lib.config').schema({

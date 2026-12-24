@@ -63,7 +63,7 @@ local function get_words(srv, bufnr, exclude)
 end
 
 return lsp.server({
-  name = 'blink_cmp_buffer',
+  name = 'blink_buffer',
   capabilities = { completionProvider = {} },
 
   settings = config.schema({

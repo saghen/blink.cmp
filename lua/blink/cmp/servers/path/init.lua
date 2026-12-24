@@ -1,7 +1,7 @@
 --- Filesystem paths. Credit to https://github.com/hrsh7th/cmp-path for the original implementation
 --- and https://codeberg.org/FelipeLema/cmp-async-path for the async implementation.
 ---
---- Configure via `vim.lsp.config('blink_cmp_path', { settings = { ... } })`.
+--- Configure via `vim.lsp.config('blink_path', { settings = { ... } })`.
 --
 -- TODO: more advanced detection of windows vs unix paths to resolve escape sequences
 -- like "Android\ Camera", which currently returns no items
@@ -19,7 +19,7 @@ local path_lib = require('blink.cmp.servers.path.lib')
 --- @field max_entries integer Maximum number of files/directories to return. This limits memory use and responsiveness for very large folders. Defaults to 10000
 
 return lsp.server({
-  name = 'blink_cmp_path',
+  name = 'blink_path',
   capabilities = {
     completionProvider = { triggerCharacters = { '/', '.', '\\' }, resolveProvider = true },
   },

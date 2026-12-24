@@ -218,12 +218,12 @@ end
 -- In the command line, edited through its mirror buffer, servers are opt in
 M.enable('*', false, { filetype = 'blink-cmdline' })
 M.enable(
-  'blink_cmp_buffer',
+  'blink_buffer',
   function() return vim.list_contains({ '/', '?' }, vim.fn.getcmdtype()) end,
   { filetype = 'blink-cmdline' }
 )
 M.enable(
-  'blink_cmp_cmdline',
+  'blink_cmdline',
   function() return vim.list_contains({ ':', '@' }, vim.fn.getcmdtype()) end,
   { filetype = 'blink-cmdline' }
 )

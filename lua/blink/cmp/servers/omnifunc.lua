@@ -63,7 +63,7 @@ local COMPLETE_ITEM_KIND_TO_BLINK_KIND = {
 }
 
 return lsp.server({
-  name = 'blink_cmp_omnifunc',
+  name = 'blink_omnifunc',
   capabilities = { completionProvider = {} },
 
   handlers = {

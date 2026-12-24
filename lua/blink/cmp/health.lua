@@ -1,13 +1,14 @@
 local health = {}
 
 local builtin_servers = {
-  'blink_cmp_buffer',
-  'blink_cmp_path',
-  'blink_cmp_omnifunc',
-  'blink_cmp_cmdline',
-  'blink_cmp_luasnip',
-  'blink_cmp_mini_snippets',
-  'blink_cmp_vsnip',
+  'blink_buffer',
+  'blink_path',
+  'blink_omnifunc',
+  'blink_cmdline',
+  'blink_snippets',
+  'blink_luasnip',
+  'blink_mini_snippets',
+  'blink_vsnip',
 }
 
 function health.report_system()

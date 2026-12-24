@@ -124,15 +124,22 @@ local snippets = { score_offset = -1 } -- on top of `snippets.score_offset`
 
 --- @type table<string, blink.cmp.LspConfig>
 return {
-  blink_cmp_buffer = {
+  blink_buffer = {
     score_offset = -3,
     -- shown when neither the LSP nor the path server returned items, like v1
-    fallback_for = { '*', '!blink_cmp_luasnip', '!blink_cmp_mini_snippets', '!blink_cmp_vsnip' },
+    fallback_for = {
+      '*',
+      '!blink_snippets',
+      '!blink_luasnip',
+      '!blink_mini_snippets',
+      '!blink_vsnip',
+    },
   },
-  blink_cmp_path = { score_offset = 3 },
-  blink_cmp_luasnip = snippets,
-  blink_cmp_mini_snippets = snippets,
-  blink_cmp_vsnip = snippets,
+  blink_path = { score_offset = 3 },
+  blink_snippets = snippets,
+  blink_luasnip = snippets,
+  blink_mini_snippets = snippets,
+  blink_vsnip = snippets,
 
   lua_ls = {
     convert = function(item)

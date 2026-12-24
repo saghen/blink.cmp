@@ -16,7 +16,7 @@ local kind_snippet = require('blink.cmp.types').CompletionItemKind.Snippet
 --- @field word string
 
 return lsp.server({
-  name = 'blink_cmp_vsnip',
+  name = 'blink_vsnip',
   capabilities = { completionProvider = { resolveProvider = true } },
 
   handlers = {

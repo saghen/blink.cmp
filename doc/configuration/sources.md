@@ -1,12 +1,12 @@
 ---
-title: Sources
+title: LSP
 ---
-# Sources<!-- panvimdoc-ignore-start --> <Badge type="info"><a href="./reference#sources">Go to default configuration</a></Badge><!-- panvimdoc-ignore-end -->
+# LSP<!-- panvimdoc-ignore-start --> <Badge type="info"><a href="./reference#lsp">Go to default configuration</a></Badge><!-- panvimdoc-ignore-end -->
 ::: info
-Check out the [recipes](../recipes.md#sources) for some common configurations
+Check out the [recipes](../recipes.md#lsp) for some common configurations
 :::
 
-Blink provides a sources interface, modelled after LSPs, for getting completion items, trigger characters, documentation and signature help. The `lsp`, `path`, `snippets`, `buffer`, and `omni` sources are built-in. You may add additional [community sources](#community-sources) as well. Check out the [source boilerplate](../development/source-boilerplate.md) to learn how to write your own!
+Unlike in V1 where blink.cmp provided a sources interface, blink.cmp v2 interacts only with LSPs for getting completion items, trigger characters, documentation and signature help. The `blink_buffer`, `blink_path`, `blink_{snippets,luasnip,mini_snippets}`, `blink_cmdline`, and `blink_omnifunc` sources are built-in. You may add additional [community sources](#community-sources) as well. Check out the [source boilerplate](../development/source-boilerplate.md) to learn how to write your own!
 
 ## Providers
 

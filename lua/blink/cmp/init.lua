@@ -21,12 +21,12 @@ local cmp = {}
 cmp.lsp = require('blink.cmp.lsp')
 
 --- Built-in in-process servers, enabled in `setup`.
-local builtin_servers = { 'blink_cmp_buffer', 'blink_cmp_path', 'blink_cmp_cmdline' }
+local builtin_servers = { 'blink_buffer', 'blink_path', 'blink_cmdline' }
 -- Engine servers are enabled when their engine is loaded.
 local engine_servers = {
-  blink_cmp_luasnip = function() return config.snippets.is_loaded.luasnip() end,
-  blink_cmp_mini_snippets = function() return config.snippets.is_loaded.mini_snippets() end,
-  blink_cmp_vsnip = function() return config.snippets.is_loaded.vsnip() end,
+  blink_luasnip = function() return config.snippets.is_loaded.luasnip() end,
+  blink_mini_snippets = function() return config.snippets.is_loaded.mini_snippets() end,
+  blink_vsnip = function() return config.snippets.is_loaded.vsnip() end,
 }
 
 --- Options removed in v2, rejected with a pointer to the upgrade guide
@@ -145,12 +145,32 @@ end
 function cmp.setup_builtin_lsps()
   vim.lsp.enable(builtin_servers)
 
-  local function enable_engine_servers()
+  local auto_enabled_snippets = false
+  local function any_third_party_engine_loaded()
+    for _, is_loaded in pairs(engine_servers) do
+      if is_loaded() then return true end
+    end
+    return false
+  end
+
+  local function enable_engine_servers(initial)
     for name, is_loaded in pairs(engine_servers) do
       if is_loaded() and not vim.lsp.is_enabled(name) then vim.lsp.enable(name) end
     end
+
+    local preset = config.snippets.preset
+    local third_party_loaded = any_third_party_engine_loaded()
+    if initial and (preset == 'default' or (preset == 'auto' and not third_party_loaded)) then
+      if not vim.lsp.is_enabled('blink_snippets') then
+        vim.lsp.enable('blink_snippets')
+        auto_enabled_snippets = true
+      end
+    elseif auto_enabled_snippets and preset == 'auto' and third_party_loaded then
+      vim.lsp.enable('blink_snippets', false)
+      auto_enabled_snippets = false
+    end
   end
-  enable_engine_servers()
+  enable_engine_servers(true)
 
   --- @param bufnr integer
   local function start_in_skipped_buffer(bufnr)
@@ -158,7 +178,8 @@ function cmp.setup_builtin_lsps()
     -- FileType autocmd never fires for buffers without a filetype
     if (buftype == '' or buftype == 'help') and vim.bo[bufnr].filetype ~= '' then return end
 
-    local names = vim.list_extend(vim.deepcopy(builtin_servers), vim.tbl_keys(engine_servers))
+    local names = vim.list_extend(vim.deepcopy(builtin_servers), { 'blink_snippets' })
+    vim.list_extend(names, vim.tbl_keys(engine_servers))
     for _, name in ipairs(names) do
       if vim.lsp.is_enabled(name) then
         ---@type vim.lsp.Config
@@ -176,7 +197,7 @@ function cmp.setup_builtin_lsps()
     group = vim.api.nvim_create_augroup('BlinkCmpServers', { clear = true }),
     callback = function(ev)
       if not cmp.is_enabled() then return end
-      enable_engine_servers()
+      enable_engine_servers(false)
       start_in_skipped_buffer(ev.buf)
     end,
   })

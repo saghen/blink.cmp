@@ -3,7 +3,7 @@
 --- (function, dynamic, choice and restore nodes, regex triggers) is inserted as static text by the
 --- client and then replaced by the live snippet through the `luasnip/expand` command.
 ---
---- Configure via `vim.lsp.config('blink_cmp_luasnip', { settings = { ... } })`.
+--- Configure via `vim.lsp.config('blink_luasnip', { settings = { ... } })`.
 -- FIXME: Some annotations are based on an unmerged PR: https://github.com/L3MON4D3/LuaSnip/pull/1396
 ---@diagnostic disable: undefined-field
 
@@ -65,7 +65,7 @@ local function choice_callback(snippet, events)
           -- This is needed if the previous node is also a choice node. Possible race condition?
           -- e.g., previous node (menu shown) -> jump -> (menu hidden) -> next node (menu shown)
           vim.defer_fn(
-            function() require('blink.cmp').show({ initial_selected_item_idx = index, lsp = { 'blink_cmp_luasnip' } }) end,
+            function() require('blink.cmp').show({ initial_selected_item_idx = index, lsp = { 'blink_luasnip' } }) end,
             50
           )
         end,
@@ -189,7 +189,7 @@ local function get_ft_items(srv, ft)
 end
 
 return lsp.server({
-  name = 'blink_cmp_luasnip',
+  name = 'blink_luasnip',
   capabilities = {
     completionProvider = { resolveProvider = true },
     executeCommandProvider = { commands = { 'luasnip/expand', 'luasnip/set_choice' } },
