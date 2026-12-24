@@ -11,15 +11,9 @@ keymap = {
 },
 -- Command-line mode
 cmdline = {
-    keymap = {
-        preset = 'cmdline'
-    }
-}
--- Terminal mode
-terminal = {
-    keymap = {
-        preset = 'terminal'
-    }
+  keymap = {
+    preset = 'cmdline',
+  },
 }
 ```
 
@@ -29,7 +23,7 @@ Choose any available preset that suits you best. See [all available presets](#pr
 
 Special presets:
 
-- `none`: No predefined mappings; define everything yourself (supported in all modes):
+- `none`: No predefined mappings, define everything yourself (supported in all modes):
 
 ```lua
 keymap = {
@@ -38,7 +32,7 @@ keymap = {
 },
 ```
 
-- `inherit`: Reuse mappings from the top-level keymap (**command-line & terminal only**)
+- `inherit`: Reuse mappings from the top-level keymap (**command-line only**)
 
 ```lua
 keymap = {
@@ -46,14 +40,14 @@ keymap = {
   ['<C-Space>'] = { 'show' },
 },
 cmdline = {
-    keymap = {
-        preset = 'inherit',
-        --- <C-Space> inherited from top-level keymap
-    }
+  keymap = {
+    preset = 'inherit',
+    --- <C-Space> inherited from top-level keymap
+  },
 }
 ```
 
-See [cmdline documentation](../modes/cmdline.md) and [terminal documentation](../modes/term.md) for more details.
+See [cmdline documentation](../modes/cmdline.md) for more details.
 
 ## Mapping syntax
 
@@ -141,7 +135,7 @@ keymap = {
   ['<C-Space>'] = { 'show' }, -- This is equivalent as above
 
   -- Actions with parameters require functions
-  ['<C-space>S'] = { function(cmp) return cmp.show({ providers = { 'snippets' } }) end },
+  ['<C-space>S'] = { function(cmp) return cmp.show({ lsp = { 'blink_snippets' } }) end },
 
   -- String returns - feedkeys() with 't' flag (remap enabled)
   -- User mappings take precedence over built-in behavior
@@ -162,7 +156,7 @@ Click any command below to expand its full details, parameters, and examples.
 
 #### Parameters
 
-- `providers`: Show with a specific list of providers
+- `lsp`: Show with a specific list of LSP client names
 - `initial_selected_item_idx`: The index of the item to select initially
 - `callback`: Runs a function after the menu is shown
 
@@ -171,7 +165,7 @@ Click any command below to expand its full details, parameters, and examples.
 ```lua
 function(cmp)
   return cmp.show({
-    providers = { "snippets" },
+    lsp = { "blink_snippets" },
   })
 end
 ```
@@ -189,7 +183,7 @@ end
 
 #### Parameters
 
-- `providers`: Show with a specific list of providers.
+- `lsp`: Show with a specific list of LSP client names.
 - `initial_selected_item_idx`: The index of the item to select initially. Defaults to `1`.
 - `callback`: Runs a function after the menu is shown.
 
@@ -198,7 +192,7 @@ end
 ```lua
 function(cmp)
   return cmp.show_and_insert({
-    providers = { "snippets" },
+    lsp = { "blink_snippets" },
   })
 end
 ```
@@ -210,7 +204,7 @@ Shows the completion menu and inserts the first item, or accepts the first item 
 
 #### Parameters
 
-- `providers`: Show with a specific list of providers
+- `lsp`: Show with a specific list of LSP client names
 - `initial_selected_item_idx`: The index of the item to select initially
 - `callback`: Runs a function after the menu is shown
 
@@ -219,7 +213,7 @@ Shows the completion menu and inserts the first item, or accepts the first item 
 ```lua
 function(cmp)
   return cmp.show_and_insert_or_accept_single({
-    providers = { "snippets" },
+    lsp = { "blink_snippets" },
   })
 end
 ```
@@ -376,7 +370,7 @@ end
 
 - `count`: Number of items to jump by (default `1`).
 - `auto_insert`: Insert the completion item automatically when selecting it. Control `completion.list.selection.auto_insert`.
-- `jump_by`:  Jump to previous item with different value in specified property: `client_id`, `client_name`, `deprecated`, `exact`, `kind`, `score`, `score_offset`, `source_id`, `source_name`.
+- `jump_by`: Jump to previous item with different value in specified property: `client_id`, `client_name`, `deprecated`, `exact`, `kind`, `score`.
 - `on_ghost_text`: Run a function when ghost text is visible.
 
 #### Example
@@ -397,7 +391,7 @@ function(cmp) return cmp.select_prev({ auto_insert = false }) end
 
 - `count`: Number of items to jump by (default `1`).
 - `auto_insert`: Insert the completion item automatically when selecting it. Control `completion.list.selection.auto_insert`.
-- `jump_by`:  Jump to next item with different value in specified property: `client_id`, `client_name`, `deprecated`, `exact`, `kind`, `score`, `score_offset`, `source_id`, `source_name`.
+- `jump_by`: Jump to next item with different value in specified property: `client_id`, `client_name`, `deprecated`, `exact`, `kind`, `score`.
 - `on_ghost_text`: Run a function when ghost text is visible.
 
 #### Example
@@ -544,7 +538,7 @@ No parameters.
 
 ```lua
 ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
-['<C-e>'] = { 'hide', 'fallback' },
+['<C-e>'] = { 'cancel', 'fallback' },
 ['<C-y>'] = { 'select_and_accept', 'fallback' },
 
 ['<Up>'] = { 'select_prev', 'fallback' },
@@ -577,7 +571,7 @@ See more info in [`completion.list`](../configuration/completion.md#list).
 
 ```lua
 ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
-['<C-e>'] = { 'hide', 'fallback' },
+['<C-e>'] = { 'cancel', 'fallback' },
 
 ['<Tab>'] = {
   function(cmp)
@@ -610,7 +604,7 @@ See more info in [`completion.list`](../configuration/completion.md#list).
 
 ```lua
 ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
-['<C-e>'] = { 'hide', 'fallback' },
+['<C-e>'] = { 'cancel', 'fallback' },
 ['<CR>'] = { 'accept', 'fallback' },
 
 ['<Tab>'] = { 'snippet_forward', 'fallback' },
@@ -636,7 +630,10 @@ See more info in [`completion.list`](../configuration/completion.md#list).
   -- preset = 'inherit',
 
   ['<Tab>'] = { 'show_and_insert_or_accept_single', 'select_next' },
-  ['<S-Tab>'] = { 'show_and_insert_or_accept_single', 'select_prev' },
+  ['<S-Tab>'] = {
+    function(cmp) return cmp.show_and_insert_or_accept_single({ initial_selected_item_idx = -1 }) end,
+    'select_prev',
+  },
 
   ['<C-space>'] = { 'show', 'fallback' },
 
@@ -647,5 +644,6 @@ See more info in [`completion.list`](../configuration/completion.md#list).
 
   ['<C-y>'] = { 'select_and_accept', 'fallback' },
   ['<C-e>'] = { 'cancel', 'fallback' },
+  ['<End>'] = { 'hide', 'fallback' },
 }
 ```

@@ -34,15 +34,15 @@ vim.b.completion = false
 When inside of git bash or WSL on windows, you may experience a hang with shell commands. The following disables cmdline completions only when running shell commands (e.g. `[':!' , ':%!']`), but still allows completion in other command modes (e.g. `[':' , ':help', '/' , '?']`).
 
 ```lua
-sources = {
-  providers = {
-    cmdline = {
+cmdline = {
+  lsp = {
+    blink_cmdline = {
       -- ignores cmdline completions when executing shell commands
       enabled = function()
         return vim.fn.getcmdtype() ~= ':' or not vim.fn.getcmdline():match("^[%%0-9,'<>%-]*!")
-      end
-    }
-  }
+      end,
+    },
+  },
 }
 ```
 
@@ -60,8 +60,6 @@ completion = {
 
     -- Delay before showing the completion menu while typing
     auto_show_delay_ms = 500,
-    -- or per filetype
-    auto_show_delay_ms = function(ctx, items) return vim.bo.filetype == 'markdown' and 1000 or 0 end,
   }
 }
 ```
@@ -84,7 +82,7 @@ end
 keymap = {
   preset = 'none',
 
-  -- If completion hasn't been triggered yet, insert the first suggestion; if it has, cycle to the next suggestion.
+  -- If completion hasn't been triggered yet, insert the first suggestion, otherwise cycle to the next suggestion.
   ['<Tab>'] = {
     function(cmp)
       if has_words_before() then
@@ -104,7 +102,7 @@ completion = {
 
 ### Border
 
-On neovim 0.11+, you may use the `vim.o.winborder` option to set the default border for all floating windows. You may override that option with your own border value as shown below.
+You may use Neovim's `vim.o.winborder` option to set the default border for all floating windows, or override it per window as shown below.
 
 ```lua
 completion = {
@@ -176,7 +174,7 @@ text is not visible) by using the `force` option.
 }
 ```
 
-**Option 3: If there is only one completion candidate, select and accept it without showing the completion menu; otherwise, open the completion menu and select the first candidate** 
+**Option 3: If there is only one completion candidate, select and accept it without showing the completion menu. Otherwise, open the completion menu and select the first candidate**
 
 ```lua
 ['<C-y>'] = {
@@ -246,18 +244,14 @@ If you prefer not to display multi-line ghost text at all, you can set `completi
 Not working as expected, see [#836](https://github.com/Saghen/blink.cmp/issues/836)
 :::
 
-Note that you may want to add the override to other sources as well, since if the LSP doesn't return any items, we won't show the menu if it was triggered by any of these three characters.
+By default, blink.cmp blocks newline, tab, and space trigger characters even when an LSP server advertises them. To allow them:
 
 ```lua
--- by default, blink.cmp will block newline, tab and space trigger characters, disable that behavior
-completion.trigger.show_on_blocked_trigger_characters = {}
-
--- add newline, tab and space to LSP source trigger characters
-sources.providers.lsp.override.get_trigger_characters = function(self)
-  local trigger_characters = self:get_trigger_characters()
-  vim.list_extend(trigger_characters, { '\n', '\t', ' ' })
-  return trigger_characters
-end
+completion = {
+  trigger = {
+    show_on_blocked_trigger_characters = {},
+  },
+}
 ```
 
 ## Fuzzy (sorting/filtering)
@@ -300,86 +294,90 @@ fuzzy = {
 
 ### Exclude keywords/constants from autocomplete
 
-Removes language keywords/constants (if, else, while, etc.) provided by the language server from completion results. Useful if you prefer to use builtin or custom snippets for such constructs.
+Removes language keywords/constants (if, else, while, etc.) provided by language servers from completion results. Useful if you prefer to use builtin or custom snippets for such constructs.
 
 ```lua
-sources = {
-  providers = {
-    lsp = {
-      name = 'LSP',
-      module = 'blink.cmp.sources.lsp',
-      transform_items = function(_, items)
-        return vim.tbl_filter(function(item)
-          return item.kind ~= require('blink.cmp.types').CompletionItemKind.Keyword
-        end, items)
-      end,
-    },
+lsp = {
+  ['*'] = {
+    convert = function(item)
+      if item.kind == require('blink.cmp.types').CompletionItemKind.Keyword then return nil end
+      return item
+    end,
   },
 }
 ```
 
-## Sources
+## LSP
 
-[See the full docs](./configuration/sources.md)
+[See the full docs](./configuration/lsp.md)
 
 ### Buffer completion from all open buffers
 
 The default behavior is to only show completions from **visible** "normal" buffers (e.g. it wouldn't include neo-tree). This will instead show completions from all buffers, even if they're not visible on screen. Note that the performance impact of this has not been tested.
 
 ```lua
-sources = {
-  providers = {
-    buffer = {
-      opts = {
-        -- get all buffers, even ones like neo-tree
-        get_bufnrs = vim.api.nvim_list_bufs
-        -- or (recommended) filter to only "normal" buffers
-        get_bufnrs = function()
-          return vim.tbl_filter(function(bufnr)
-            return vim.bo[bufnr].buftype == ''
-          end, vim.api.nvim_list_bufs())
-        end
-      }
-    }
-  }
-}
+vim.lsp.config('blink_buffer', {
+  settings = {
+    -- get all buffers, even ones like neo-tree
+    get_bufnrs = vim.api.nvim_list_bufs,
+    -- or (recommended) filter to only "normal" buffers
+    get_bufnrs = function()
+      return vim.tbl_filter(function(bufnr)
+        return vim.bo[bufnr].buftype == ''
+      end, vim.api.nvim_list_bufs())
+    end,
+  },
+})
 ```
 
-### Dynamically picking providers by treesitter node/filetype
+### Dynamically enabling servers by treesitter node/filetype
 
 ```lua
-sources.default = function(ctx)
-  local success, node = pcall(vim.treesitter.get_node)
-  if success and node and vim.tbl_contains({ 'comment', 'line_comment', 'block_comment' }, node:type()) then
-    return { 'buffer' }
-  elseif vim.bo.filetype == 'lua' then
-    return { 'lsp', 'path' }
-  else
-    return { 'lsp', 'path', 'snippets', 'buffer' }
-  end
-end
+-- Disable all non-buffer servers inside comments
+lsp = {
+  ['*'] = {
+    enabled = function()
+      local success, node = pcall(vim.treesitter.get_node)
+      if success and node and vim.tbl_contains({ 'comment', 'line_comment', 'block_comment' }, node:type()) then
+        return false
+      end
+      return true
+    end,
+  },
+  blink_buffer = { enabled = true },
+}
+
+-- Or disable a server for a specific filetype
+require('blink.cmp').lsp.enable('blink_snippets', false, { filetype = 'lua' })
 ```
 
 ### Hide snippets after trigger character
 
-Trigger characters are defined by the sources. For example, for Lua, the trigger characters are `.`, `"`, `'`.
+Trigger characters are defined by attached LSP servers. For example, for Lua, the trigger characters are `.`, `"`, `'`.
 
 ```lua
-sources.providers.snippets.should_show_items = function(ctx)
-  return ctx.trigger.initial_kind ~= 'trigger_character'
-end
+lsp = {
+  blink_snippets = {
+    enabled = function(ctx)
+      return ctx.trigger.initial_kind ~= 'trigger_character'
+    end,
+  },
+}
 ```
 
-### Set source kind icon and name
+### Set server kind icon and name
 
 ```lua
-sources.providers.copilot.transform_items = function(ctx, items)
-  for _, item in ipairs(items) do
-    item.kind_icon = ''
-    item.kind_name = 'Copilot'
-  end
-  return items
-end
+lsp = {
+  copilot = {
+    convert = function(item)
+      item.blink = item.blink or {}
+      item.blink.kind_icon = ''
+      item.blink.kind_name = 'Copilot'
+      return item
+    end,
+  },
+}
 ```
 
 ### Disable all snippets
@@ -389,9 +387,7 @@ See the [relevant section in the snippets documentation](./configuration/snippet
 ### Set minimum keyword length by filetype
 
 ```lua
-sources.min_keyword_length = function()
-  return vim.bo.filetype == 'markdown' and 2 or 0
-end
+require('blink.cmp').lsp.config('*', { min_keyword_length = 2 }, { filetype = 'markdown' })
 ```
 
 ### Path completion from `cwd` instead of current buffer's directory
@@ -399,17 +395,13 @@ end
 It's common to run code from the root of your repository, in which case relative paths will start from that directory. In that case, you may want path completions to be relative to your current working directory rather than the default, which is the current buffer's parent directory.
 
 ```lua
-sources = {
-  providers = {
-    path = {
-      opts = {
-        get_cwd = function(_)
-          return vim.fn.getcwd()
-        end,
-      },
-    },
+vim.lsp.config('blink_path', {
+  settings = {
+    get_cwd = function(_)
+      return vim.fn.getcwd()
+    end,
   },
-},
+})
 ```
 
 This also makes it easy to `:cwd` to the desired base directory for path completion.
@@ -494,7 +486,7 @@ completion = {
 
 ```lua
 local function get_mini_icon(ctx)
-  if ctx.source_name == "Path" then
+  if ctx.client_name == "blink_path" then
     local is_unknown_type = vim.tbl_contains(
         { "link", "socket", "fifo", "char", "block", "unknown" },
         ctx.item.data.type
@@ -553,7 +545,7 @@ completion = {
         kind_icon = {
           text = function(ctx)
             local icon = ctx.kind_icon
-            if vim.tbl_contains({ "Path" }, ctx.source_name) then
+            if ctx.client_name == "blink_path" then
                 local dev_icon, _ = require("nvim-web-devicons").get_icon(ctx.label)
                 if dev_icon then
                     icon = dev_icon
@@ -570,7 +562,7 @@ completion = {
           -- keep the highlight groups in sync with the icons.
           highlight = function(ctx)
             local hl = ctx.kind_hl
-            if vim.tbl_contains({ "Path" }, ctx.source_name) then
+            if ctx.client_name == "blink_path" then
               local dev_icon, dev_hl = require("nvim-web-devicons").get_icon(ctx.label)
               if dev_icon then
                 hl = dev_hl
@@ -598,7 +590,7 @@ completion = {
       components = {
         kind_icon = {
           text = function(ctx)
-            if ctx.source_name ~= "Path" then
+            if ctx.client_name ~= "blink_path" then
               return require("lspkind").symbol_map[ctx.kind] or "" .. ctx.icon_gap
             end
 
@@ -612,7 +604,7 @@ completion = {
           end,
 
           highlight = function(ctx)
-            if ctx.source_name ~= "Path" then return ctx.kind_hl end
+            if ctx.client_name ~= "blink_path" then return ctx.kind_hl end
 
             local is_unknown_type = vim.tbl_contains({ "link", "socket", "fifo", "char", "block", "unknown" }, ctx.item.data.type)
             local mini_icon, mini_hl = require("mini.icons").get(
@@ -634,44 +626,33 @@ completion = {
 
 When writing prose, you may want significantly different behavior than typical LSP completions. If you find any interesting configurations, please open a PR adding it here!
 
-### Keep first letter capitalization on buffer source
+### Keep first letter capitalization on buffer server
 
 ```lua
-sources = {
-  providers = {
-    buffer = {
-      -- keep case of first char
-      transform_items = function (a, items)
-        local keyword = a.get_keyword()
-        local correct, case
-        if keyword:match('^%l') then
-            correct = '^%u%l+$'
-            case = string.lower
-        elseif keyword:match('^%u') then
-            correct = '^%l+$'
-            case = string.upper
-        else
-            return items
-        end
-
-        -- avoid duplicates from the corrections
-        local seen = {}
-        local out = {}
-        for _, item in ipairs(items) do
-            local raw = item.insertText
-            if raw:match(correct) then
-                local text = case(raw:sub(1,1)) .. raw:sub(2)
-                item.insertText = text
-                item.label = text
-            end
-            if not seen[item.insertText] then
-                seen[item.insertText] = true
-                table.insert(out, item)
-            end
-        end
-        return out
+lsp = {
+  blink_buffer = {
+    -- keep case of first char
+    convert = function(item, ctx)
+      local keyword = ctx.get_keyword()
+      local correct, case
+      if keyword:match('^%l') then
+        correct = '^%u%l+$'
+        case = string.lower
+      elseif keyword:match('^%u') then
+        correct = '^%l+$'
+        case = string.upper
+      else
+        return item
       end
-    }
-  }
+
+      local raw = item.insertText or item.label
+      if raw:match(correct) then
+        local text = case(raw:sub(1, 1)) .. raw:sub(2)
+        item.insertText = text
+        item.label = text
+      end
+      return item
+    end,
+  },
 }
 ```

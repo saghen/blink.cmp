@@ -128,7 +128,7 @@ return {
         client_name = {
           width = { max = 30 },
           text = function(ctx) return ctx.client_name or '' end,
-          highlight = 'BlinkCmpSource',
+          highlight = 'BlinkCmpClientName',
         },
       },
       -- TODO:

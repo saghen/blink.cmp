@@ -6,92 +6,108 @@ title: LSP
 Check out the [recipes](../recipes.md#lsp) for some common configurations
 :::
 
-Unlike in V1 where blink.cmp provided a sources interface, blink.cmp v2 interacts only with LSPs for getting completion items, trigger characters, documentation and signature help. The `blink_buffer`, `blink_path`, `blink_{snippets,luasnip,mini_snippets}`, `blink_cmdline`, and `blink_omnifunc` sources are built-in. You may add additional [community sources](#community-sources) as well. Check out the [source boilerplate](../development/source-boilerplate.md) to learn how to write your own!
+Unlike in V1 where blink.cmp provided a sources interface, blink.cmp v2 interacts only with LSPs for getting completion items, trigger characters, documentation and signature help. The `blink_buffer`, `blink_path`, `blink_{snippets,luasnip,mini_snippets,vsnip}`, `blink_cmdline`, and `blink_omnifunc` in-process servers are built-in. Check out the [in-process LSP boilerplate](../development/lsp-boilerplate.md) to learn how to write your own!
 
-## Providers
+## Built-in in-process LSP servers
 
-Sources are configured via the `sources.providers` table, where each `id` (`key`) must have a `name` and `module` field. The `id` (`key`) may be used in the `sources.default/per_filetype`, `cmdline.sources`, and `term.sources` to enable the source.
+Every attached LSP server with `completionProvider` is queried by default. blink.cmp ships with the following in-process servers (defined in `lsp/blink_*.lua`):
 
-See the [reference](./reference.md#sources) for the default configuration options.
+- **Enabled automatically in `setup()`**: `blink_buffer`, `blink_path`, `blink_cmdline`
+- **Snippet servers (auto-enabled based on `snippets.preset`)**: `blink_snippets`, `blink_luasnip`, `blink_mini_snippets`, `blink_vsnip`
+- **Opt-in**: `blink_omnifunc` (enable with `vim.lsp.enable('blink_omnifunc')`)
+
+Because they are standard Neovim LSPs, you start/stop them with `vim.lsp.enable(name, enable)` and configure their server settings with `vim.lsp.config(name, { settings = { ... } })`.
+
+## Client-side policy (`lsp`)
+
+To control how blink.cmp queries and processes items from any LSP server (built-in or external), use `opts.lsp` in `setup()`, or call `require('blink.cmp').lsp.config(name, opts, filter)` and `require('blink.cmp').lsp.enable(name, enable, filter)` directly. Use `'*'` to target all servers, or pass a list of server names.
+
+See the [reference](./reference.md#lsp) for the default configuration options and per-server settings.
 
 ```lua
-sources = {
-  -- `lsp`, `buffer`, `snippets`, `path` and `omni` are built-in
-  -- so you don't need to define them in `sources.providers`
-  default = { 'lsp', 'buffer', 'snippets', 'path' },
-
-  per_filetype = {
-    sql = { 'dadbod' },
-    -- optionally inherit from the `default` sources
-    lua = { inherit_defaults = true, 'lazydev' }
+-- Inside require('blink.cmp').setup({ ... })
+lsp = {
+  -- Applies to all servers
+  ['*'] = {
+    min_keyword_length = 0,
   },
-  providers = {
-    dadbod = { module = "vim_dadbod_completion.blink" },
-    lazydev = { ... }
-  }
+  blink_buffer = {
+    -- Always show buffer completions alongside LSP (overrides default fallback_for)
+    fallback_for = {},
+  },
+  emmet_ls = {
+    score_offset = -10,
+  },
 }
 ```
 
-### Provider options
-
-All of the fields shown below apply to all sources. The `opts` field is passed to the source directly, and will vary by source.
+Or dynamically / scoped by buffer or filetype via the Lua API:
 
 ```lua
-sources.providers.lsp = {
-  name = 'LSP',
-  module = 'blink.cmp.sources.lsp',
-  opts = {}, -- Passed to the source directly, varies by source
+local cmp = require('blink.cmp')
 
-  --- NOTE: All of these options may be functions to get dynamic behavior
-  --- See the type definitions for more information
-  enabled = true, -- Whether or not to enable the provider
-  async = false, -- Whether we should show the completions before this provider returns, without waiting for it
-  timeout_ms = 2000, -- How long to wait for the provider to return before showing completions and treating it as asynchronous
-  transform_items = nil, -- Function to transform the items before they're returned
-  should_show_items = true, -- Whether or not to show the items
-  max_items = nil, -- Maximum number of items to display in the menu
-  min_keyword_length = 0, -- Minimum number of characters in the keyword to trigger the provider
-  -- If this provider returns 0 items, it will fallback to these providers.
-  -- If multiple providers fallback to the same provider, all of the providers must return 0 items for it to fallback
-  fallbacks = {},
-  score_offset = 0, -- Boost/penalize the score of the items
-  override = nil, -- Override the source's functions
+-- Disable blink_buffer globally
+cmp.lsp.enable('blink_buffer', false)
+
+-- Disable blink_buffer in markdown files
+cmp.lsp.enable('blink_buffer', false, { filetype = 'markdown' })
+
+-- Enable blink_path in the cmdline mirror buffer
+cmp.lsp.enable('blink_path', true, { filetype = 'blink-cmdline' })
+
+-- Set options for a specific buffer
+cmp.lsp.config('lua_ls', { max_items = 20 }, { bufnr = 0 })
+```
+
+### Policy options
+
+All of the fields below apply to any server (or `'*'`):
+
+```lua
+lsp = {
+  lua_ls = {
+    enabled = true, -- boolean | fun(ctx: blink.cmp.Context): boolean. Whether blink queries this server
+    autotrigger = true, -- When false, this server's triggerCharacters never open the menu
+    timeout_ms = 2000, -- How long to wait for this server before showing the menu (`0` = never wait / async)
+    min_keyword_length = 0, -- integer | fun(ctx: blink.cmp.Context): integer. Ignored on trigger characters and manual triggers
+    max_items = nil, -- integer | fun(ctx: blink.cmp.Context): integer. Max items shown after fuzzy matching
+    score_offset = 0, -- integer | fun(ctx: blink.cmp.Context): integer. Added to fuzzy score of every item
+    fallback_for = nil, -- string[]. Server names (`'*'`, `'!name'`) this server falls back for
+    fallback_mode = 'response', -- 'response' (0 items returned) | 'match' (0 items after fuzzy matching)
+    -- Per-item transform function. Return nil to drop the item. `'*'` runs first, then the named server.
+    convert = function(item, ctx) return item end,
+  },
 }
 ```
 
 ### Show Buffer completions with LSP
 
-By default, the buffer source will only show when the LSP source is disabled or returns no items. You may always show the buffer source via:
+By default, `blink_buffer` is configured with `fallback_for = { '*', '!blink_snippets', '!blink_luasnip', '!blink_mini_snippets', '!blink_vsnip' }`, so it only shows when no other non-snippet server returns items. You may always show buffer completions alongside LSP via:
 
 ```lua
-sources = {
-  providers = {
-    -- defaults to `{ 'buffer' }`
-    lsp = { fallbacks = {} }
-  }
+lsp = {
+  blink_buffer = {
+    fallback_for = {},
+  },
 }
 ```
 
-## Terminal and Cmdline Sources
+## Cmdline servers
 
-::: info
-Terminal completions are 0.11+ only! Known bugs in v0.10. Cmdline completions are supported on all versions
-:::
+Cmdline completions run through a hidden mirror buffer (`blink://cmdline`, filetype `blink-cmdline`) where servers are opt-in (`blink_cmdline` and `blink_buffer` are enabled by default). See the [cmdline documentation](../modes/cmdline.md) for details.
 
-You may use `cmdline` and `term` sources via the `cmdline.sources` and `term.sources` tables. You may see the defaults in the [reference](./reference.md#mode-specific). There's no source for shell completions at the moment, [contributions welcome](https://github.com/Saghen/blink.cmp/issues/1149)!
+## Using `nvim-cmp` and `blink.cmp` v1 sources
 
-## Using `nvim-cmp` sources
+A compatibility layer for `nvim-cmp` and `blink.cmp` v1 sources is being developed in [blink.compat](https://github.com/Saghen/blink.compat). Please open any issues with `blink.compat` in that repo
 
-Blink can use `nvim-cmp` sources through a compatibility layer developed by [stefanboca](https://github.com/stefanboca): [blink.compat](https://github.com/Saghen/blink.compat). Please open any issues with `blink.compat` in that repo
+## Checking status of servers
 
-## Checking status of sources providers
-
-The command `:BlinkCmp status` can be used to view which sources providers are enabled or not enabled.
+The command `:BlinkCmp status` (or `:checkhealth blink.cmp`) can be used to view which built-in in-process servers are enabled/running and which completion clients are attached to the current buffer. You can also use Neovim's `:checkhealth vim.lsp` and `:lsp restart <name>`.
 
 ## Community sources
 
-::: info
-See [blink.compat](https://github.com/saghen/blink.compat) for using `nvim-cmp` sources
+::: warning
+Most community plugins listed below were written for **blink.cmp v1**'s `sources` API and will need to be migrated to in-process LSP servers or used via [blink.compat](https://github.com/saghen/blink.compat).
 :::
 
 Here is a non-exhaustive list of third-party plugins providing additional completion sources. Please open a PR to add yours.

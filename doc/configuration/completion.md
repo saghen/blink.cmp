@@ -277,18 +277,17 @@ completion.menu.draw.columns = { { "label", "label_description", gap = 1 }, { "k
 - `kind_icon`: Shows the icon for the kind of the item
 - `kind`: Shows the kind of the item as text (e.g. `Function`)
 - `label`: Shows the label of the item as well as the `label_detail` (e.g. `into(as Into)` where `into` is the label and `(as Into)` is the label detail)
-  - If the `label_detail` is missing from your items, ensure you've [setup LSP capabilities](../installation) and that your LSP supports the feature
+  - If the `label_detail` is missing from your items, ensure that your LSP supports `labelDetails`
 - `label_description`: Shows the label description of the item (e.g. `date-fns/formatDistance`, the module that the item will be auto-imported from)
-  - If the `label_description` is missing from your items, ensure you've [setup LSP capabilities](../installation) and that your LSP supports the feature
-- `source_name`: Shows the name of the source that provided the item, from the `sources.providers.*.name` (e.g. `LSP`)
-- `source_id`: Shows the id of the source that provided the item, from the `sources.providers[id]` (e.g. `lsp`)
+  - If the `label_description` is missing from your items, ensure that your LSP supports `labelDetails`
+- `client_name`: Shows the name of the LSP client that provided the item (e.g. `lua_ls`, `blink_buffer`, `blink_path`)
 
 #### Cursorline
 
 The cursorline background will be rendered with a priority of `10000` to ensure that highlights with backgrounds (such as those from the default theme) will be overridden by the cursorline. If you'd like to use a background in your highlight, set the priority to `10001` or higher.
 
 ```lua
-completion.menu.draw.components.label.kind_icon.highlight = function(ctx)
+completion.menu.draw.components.kind_icon.highlight = function(ctx)
   return { { group = ctx.kind_hl, priority = 20000 } }
 end
 ```
@@ -301,10 +300,12 @@ completion.menu.draw.cursorline_priority = 0
 
 ### Treesitter
 
-You may use treesitter to highlight the label text for the given list of sources. This feature is barebones, as it highlights the item as-is.
+You may use treesitter to highlight the label text for the given list of LSP client names (or `'*'` for all clients). This feature is barebones, as it highlights the item as-is.
 
 ```lua
-completion.menu.draw.treesitter = { 'lsp' }
+completion.menu.draw.treesitter = { 'lua_ls' }
+-- or for all clients:
+completion.menu.draw.treesitter = { '*' }
 ```
 
 The wonderful [colorful-menu.nvim](https://github.com/xzbdmw/colorful-menu.nvim) takes this a step further by including context around the item before highlighting.

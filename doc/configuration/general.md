@@ -10,13 +10,13 @@ For more common configurations, see the [recipes](../recipes.md).
 
 ```lua
 {
-  -- Enables keymaps, completions and signature help when true (doesn't apply to cmdline or term)
+  -- Enables keymaps, completions and signature help when true (doesn't apply to cmdline)
   --
   -- If the function returns 'force', the default conditions for disabling the plugin will be ignored
   -- Default conditions: (vim.bo.buftype ~= 'prompt' and vim.b.completion ~= false)
   -- Note that the default conditions are ignored when `vim.b.completion` is explicitly set to `true`
   --
-  -- Exceptions: vim.bo.filetype == 'dap-repl'
+  -- Exceptions: vim.bo.filetype == 'dap-repl' or vim.startswith(vim.bo.filetype, 'dapui_')
   enabled = function() return not vim.tbl_contains({ "lua", "markdown" }, vim.bo.filetype) end,
 
   -- Disable cmdline
@@ -57,13 +57,14 @@ For more common configurations, see the [recipes](../recipes.md).
     ghost_text = { enabled = true },
   },
 
-  sources = {
-    -- Remove 'buffer' if you don't want text completions, by default it's only enabled when LSP returns no items
-    default = { 'lsp', 'path', 'snippets', 'buffer' },
+  -- Configure client-side policy for attached LSP servers (including built-in `blink_*` servers)
+  lsp = {
+    -- Disable `blink_buffer` completely, or set `fallback_for = {}` to always show buffer completions alongside LSP
+    blink_buffer = { enabled = false },
   },
 
-  -- Use a preset for snippets, check the snippets documentation for more information
-  snippets = { preset = 'default' | 'luasnip' | 'mini_snippets' | 'vsnip' },
+  -- Use a preset for snippets ('auto' by default, detects loaded third-party engines)
+  snippets = { preset = 'auto' | 'default' | 'luasnip' | 'mini_snippets' | 'vsnip' },
 
   -- Experimental signature help support
   signature = { enabled = true }

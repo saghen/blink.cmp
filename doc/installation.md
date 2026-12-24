@@ -44,9 +44,17 @@
     -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
     -- You may use a lua implementation instead by using `implementation = "lua"`
     -- See the fuzzy documentation for more information
-    fuzzy = { implementation = "rust" }
+    fuzzy = { implementation = "prefer_rust_with_warning" }
   }
 }
+```
+
+Alternatively, if you don't have a Rust toolchain installed and are on a release tag, you can download a prebuilt binary instead of building from source:
+
+```lua
+build = function()
+  require('blink.cmp').download():pwait()
+end,
 ```
 
 ## `vim.pack`
@@ -56,6 +64,6 @@ See the [lazy.nvim](#lazy.nvim) section for recommended configuration options.
 ```lua
 vim.pack.add({ 'https://github.com/saghen/blink.lib', 'https://github.com/saghen/blink.cmp' })
 local cmp = require('blink.cmp')
-cmp.build():pwait()
+cmp.build():pwait() -- or cmp.download():pwait()
 cmp.setup()
 ```

@@ -33,23 +33,20 @@ export default defineConfig({
           { text: 'Fuzzy', link: '/configuration/fuzzy' },
           { text: 'Keymap', link: '/configuration/keymap' },
           { text: 'Signature', link: '/configuration/signature' },
-          { text: 'Sources', link: '/configuration/sources' },
+          { text: 'LSP', link: '/configuration/lsp' },
           { text: 'Snippets', link: '/configuration/snippets' },
           { text: 'Reference', link: '/configuration/reference' },
         ],
       },
       {
         text: 'Modes',
-        items: [
-          { text: 'Cmdline', link: '/modes/cmdline' },
-          { text: 'Terminal', link: '/modes/term' },
-        ],
+        items: [{ text: 'Cmdline', link: '/modes/cmdline' }],
       },
       {
         text: 'Development',
         items: [
           { text: 'Architecture', link: '/development/architecture' },
-          { text: 'Source Boilerplate', link: '/development/source-boilerplate' },
+          { text: 'In-Process LSP Server', link: '/development/lsp-boilerplate' },
           { text: 'LSP Tracker', link: '/development/lsp-tracker' },
         ],
       },
