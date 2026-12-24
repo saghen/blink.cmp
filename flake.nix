@@ -43,6 +43,8 @@
           root = ./.;
           fileset = unions [
             (fileFilter (file: file.hasExt "lua") ./lua)
+            ./lsp
+            ./plugin
             ./doc/blink-cmp.txt
           ];
         };
