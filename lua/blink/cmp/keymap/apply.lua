@@ -26,11 +26,13 @@ local function apply_callback(mode, key, commands, callback)
   local consume_fallback_keys = function(mapping_only)
     mapping_only = mapping_only or false
     local keys = do_fallback(mapping_only)
+    -- As typed in cmdline mode, so that 'wildchar' completion still works for <Tab>,
+    -- except while recording a macro, where 't' would record the key a second time.
+    local typed = mode == 'c' and vim.fn.reg_recording() == '' and 't' or ''
     for i = #keys, 1, -1 do
       local k = keys[i]
       -- Feed before the typeahead so fallback keys keep their original order.
-      -- As typed in cmdline mode, so that 'wildchar' completion still works for <Tab>
-      utils.feedkeys(k.key, k.mode .. 'i' .. (mode == 'c' and 't' or ''))
+      utils.feedkeys(k.key, k.mode .. 'i' .. typed)
     end
   end
 

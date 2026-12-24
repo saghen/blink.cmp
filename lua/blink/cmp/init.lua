@@ -95,7 +95,7 @@ function cmp.setup(opts)
   opts = lib.tbl.copy(opts)
   for key, reason in pairs(removed_options) do
     if vim.tbl_get(opts, unpack(vim.split(key, '.', { plain = true }))) ~= nil then
-      error(('[blink.cmp] %s. See UPGRADE.md'):format(key, reason))
+      error(('[blink.cmp] `%s` was removed: %s. See UPGRADE.md'):format(key, reason), 0)
     end
   end
 

@@ -88,13 +88,12 @@ end
 --- @param offset_encoding? 'utf-8'|'utf-16'|'utf-32'
 --- @return integer
 local function get_line_byte_from_position(position, offset_encoding)
-  local bufnr = nvim.get_current_buf()
   local col = position.character
 
   -- When on or before the first character, we can ignore the difference between byte and character
   if col <= 0 then return 0 end
 
-  local line = nvim.buf_get_lines(bufnr, position.line, position.line + 1, false)[1] or ''
+  local line = context.get_line(position.line)
   col = vim.str_byteindex(line, offset_encoding or 'utf-16', col, false) or 0
 
   return math.min(col, #line)

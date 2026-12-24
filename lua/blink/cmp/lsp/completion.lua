@@ -163,7 +163,7 @@ local function process(ctx, client, result)
     end
 
     for key, value in pairs(defaults) do
-      if known_defaults[key] and not vim.isnil(item[key]) then item[key] = value end
+      if known_defaults[key] and vim.isnil(item[key]) then item[key] = value end
     end
     if not vim.isnil(edit_range) and vim.isnil(item.textEdit) then
       local new_text = first_set(item.textEditText, item.insertText, item.label)
@@ -174,10 +174,7 @@ local function process(ctx, client, result)
       end
     end
 
-    if cfg.convert ~= nil then
-      local converted_item = cfg.convert(item, ctx)
-      if converted_item ~= nil then item = converted_item end
-    end
+    if cfg.convert ~= nil then item = cfg.convert(item, ctx) end
     if item ~= nil then items[#items + 1] = item end
   end
 
@@ -214,7 +211,7 @@ local function request_one(ctx, client, previous)
 
   -- build request parameters
   local params = {
-    textDocument = { uri = vim.uri_from_bufnr(ctx.bufnr) },
+    textDocument = { uri = vim.uri.from_buf(ctx.bufnr) },
     position = {
       line = ctx.pos.row,
       character = vim.str_utfindex(ctx.line, client.offset_encoding, math.min(ctx.pos.col, #ctx.line)),
