@@ -27,7 +27,13 @@ return lsp.server({
   settings = require('blink.lib.config').schema({
     trailing_slash = { true, 'boolean' },
     label_trailing_slash = { true, 'boolean' },
-    get_cwd = { function(bufnr) return vim.fn.expand(('#%d:p:h'):format(bufnr)) end, 'function' },
+    get_cwd = {
+      function(bufnr)
+        if vim.b[bufnr].blink_cmp_mirror ~= nil then return vim.fn.getcwd() end
+        return vim.fn.expand(('#%d:p:h'):format(bufnr))
+      end,
+      'function',
+    },
     show_hidden_files_by_default = { false, 'boolean' },
     ignore_root_slash = { false, 'boolean' },
     max_entries = { 10000, 'number' },
