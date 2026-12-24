@@ -3,6 +3,7 @@
 ---
 --- Configure via `vim.lsp.config('blink_cmp_mini_snippets', { settings = { ... } })`.
 
+local lib = require('blink.lib')
 local lsp = require('blink.lib.lsp')
 local kind_snippet = require('blink.cmp.types').CompletionItemKind.Snippet
 
@@ -54,16 +55,13 @@ local function get_completion_items(cache, use_label_description)
   local _, context = MiniSnippets.default_prepare({})
   local id = 'buf=' .. context.buf_id .. ',lang=' .. context.lang
 
-  -- Return the completion items for this context from cache
-  if cache[id] then return cache[id] end
+  if not cache[id] then
+    local snippets = MiniSnippets.expand({ match = false, insert = false })
+    --- @cast snippets table
+    cache[id] = to_completion_items(vim.deepcopy(snippets), use_label_description)
+  end
 
-  -- Retrieve all raw snippets in context and transform into completion items
-  local snippets = MiniSnippets.expand({ match = false, insert = false })
-  --- @cast snippets table
-  local items = to_completion_items(vim.deepcopy(snippets), use_label_description)
-  cache[id] = items
-
-  return items
+  return vim.tbl_map(lib.tbl.copy, cache[id])
 end
 
 return lsp.server({

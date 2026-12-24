@@ -81,16 +81,14 @@ function M.has_trigger_character(client, char, bufnr)
   return char ~= nil and vim.list_contains(M.trigger_characters(client, bufnr), char)
 end
 
---- Trigger characters of every enabled `autotrigger` client attached to the buffer
+--- Trigger characters of attached clients with `autotrigger` enabled
 --- @param bufnr integer
 --- @return string[]
 function M.get_trigger_characters(bufnr)
   local chars = {}
   local filter = { bufnr = bufnr } ---@type blink.cmp.LspFilter
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr, method = 'textDocument/completion' })) do
-    if cmp_lsp.is_enabled(client.name, filter) and cmp_lsp.get(client.name, filter).autotrigger then
-      vim.list_extend(chars, M.trigger_characters(client, bufnr))
-    end
+    if cmp_lsp.get(client.name, filter).autotrigger then vim.list_extend(chars, M.trigger_characters(client, bufnr)) end
   end
   return chars
 end
@@ -108,12 +106,10 @@ function M.get_clients(ctx)
   local clients = {}
   local filter = { bufnr = ctx.bufnr } ---@type blink.cmp.LspFilter
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = ctx.bufnr, method = 'textDocument/completion' })) do
-    if
-      (ctx.lsp == nil or vim.list_contains(ctx.lsp, client.name))
-      and cmp_lsp.is_enabled(client.name, { bufnr = ctx.bufnr })
-    then
-      local cfg = cmp_lsp.get(client.name, filter)
-      if skip_min_length or keyword_length >= cfg.min_keyword_length then clients[#clients + 1] = client end
+    if (ctx.lsp == nil or vim.list_contains(ctx.lsp, client.name)) and cmp_lsp.is_enabled(client.name, ctx) then
+      local min_keyword_length = skip_min_length and 0 or cmp_lsp.get(client.name, filter).min_keyword_length
+      if type(min_keyword_length) == 'function' then min_keyword_length = min_keyword_length(ctx) end
+      if keyword_length >= min_keyword_length then clients[#clients + 1] = client end
     end
   end
   return clients
@@ -143,6 +139,9 @@ local known_defaults = { commitCharacters = true, insertTextFormat = true, inser
 local function process(ctx, client, result)
   local filter = { bufnr = ctx.bufnr } ---@type blink.cmp.LspFilter
   local cfg = cmp_lsp.get(client.name, filter)
+  local score_offset = cfg.score_offset
+  if type(score_offset) == 'function' then score_offset = score_offset(ctx) end
+
   local raw = result.items or result
   local defaults = not vim.isnil(result.itemDefaults) and result.itemDefaults or {}
   local edit_range = defaults.editRange
@@ -156,10 +155,11 @@ local function process(ctx, client, result)
     -- used later to compensate text edits if the user types more and this is cached
     item.pos = ctx.pos
     if vim.isnil(item.blink) then item.blink = {} end
+    item.blink.score_offset = (item.blink.score_offset or 0) + score_offset
 
     -- score penalty for deprecated items
-    if not vim.isnil(item.tags) and vim.list_contains(item.tags, 1) then
-      item.blink.score_offset = item.blink.score_offset or -2
+    if item.deprecated == true or (not vim.isnil(item.tags) and vim.list_contains(item.tags, 1)) then
+      item.blink.score_offset = item.blink.score_offset - 2
     end
 
     for key, value in pairs(defaults) do

@@ -177,12 +177,15 @@ function list.fuzzy(ctx, items_by_client, clients)
   end
 
   -- per client policy
-  local policy = {} --- @type table<integer, blink.cmp.LspConfigResolved>
+  local max_items_by_client = {} --- @type table<integer, integer>
   local fallbacks = {} --- @type table<integer, { parents: integer[], mode: 'response' | 'match' }>
   local filter = { bufnr = ctx.bufnr } ---@type blink.cmp.LspFilter
   for _, client in ipairs(clients) do
     local cfg = cmp_lsp.get(client.name, filter)
-    policy[client.id] = cfg
+    local max_items = cfg.max_items
+    if type(max_items) == 'function' then max_items = max_items(ctx) end
+    max_items_by_client[client.id] = max_items
+
     if cfg.fallback_for ~= nil then
       local parents = resolve_fallback_parents(cfg.fallback_for, client.id, clients)
       if #parents > 0 then fallbacks[client.id] = { parents = parents, mode = cfg.fallback_mode } end
@@ -235,7 +238,7 @@ function list.fuzzy(ctx, items_by_client, clients)
     local client_id = item.client_id
     if not hidden[client_id] then
       totals[client_id] = (totals[client_id] or 0) + 1
-      local max_items = policy[client_id] and policy[client_id].max_items
+      local max_items = max_items_by_client[client_id]
       if max_items == nil or totals[client_id] <= max_items then items[#items + 1] = item end
     end
   end

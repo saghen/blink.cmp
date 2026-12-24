@@ -36,9 +36,9 @@ local M = {}
 --- @class blink.cmp.LspConfigResolved
 --- @field autotrigger boolean
 --- @field timeout_ms integer
---- @field min_keyword_length integer
---- @field max_items? integer
---- @field score_offset integer
+--- @field min_keyword_length integer | fun(ctx: blink.cmp.Context): integer
+--- @field max_items? integer | fun(ctx: blink.cmp.Context): integer
+--- @field score_offset integer | fun(ctx: blink.cmp.Context): integer
 --- @field fallback_for? string[]
 --- @field fallback_mode 'response' | 'match'
 --- @field convert? fun(item: blink.cmp.CompletionItem, ctx: blink.cmp.Context): blink.cmp.CompletionItem?
@@ -136,7 +136,6 @@ function M.config(name, opts, filter)
   end
 end
 
---- Gets the resolved config for a server
 --- @param name? string
 --- @param filter? blink.cmp.LspFilter
 --- @return blink.cmp.LspConfigResolved
@@ -157,8 +156,6 @@ function M.get(name, filter)
     for key, value in pairs(layer) do
       if key == 'convert' then
         converts[#converts + 1] = value
-      elseif type(value) == 'function' then
-        resolved[key] = value(filter)
       else
         resolved[key] = value
       end
@@ -198,10 +195,10 @@ function M.enable(name, enable, filter)
 end
 
 --- @param name string
---- @param filter? blink.cmp.LspFilter
+--- @param ctx blink.cmp.Context
 --- @return boolean
-function M.is_enabled(name, filter)
-  local target = resolve_filter(filter)
+function M.is_enabled(name, ctx)
+  local target = resolve_filter({ bufnr = ctx.bufnr })
 
   for _, n in ipairs({ name, '*' }) do
     local entries = enables[n] or {}
@@ -209,7 +206,7 @@ function M.is_enabled(name, filter)
       local entry = entries[i]
       if matches(entry.filter, target) then
         local enable = entry.enable
-        if type(enable) == 'function' then return enable(filter or target) == true end
+        if type(enable) == 'function' then return enable(ctx) == true end
         return enable
       end
     end
