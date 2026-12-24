@@ -3,6 +3,7 @@
 --- other buffer, text edits are applied to it and copied back with `setcmdline()`.
 
 local nvim = require('blink.lib.nvim')
+local config = require('blink.cmp.config')
 local utils = require('blink.cmp.lib.utils')
 
 --- @class blink.cmp.cmdline
@@ -24,7 +25,11 @@ function M.active() return nvim.get_mode().mode == 'c' end
 --- The mirror buffer, created on first use
 --- @return integer
 function M.bufnr()
-  if mirror ~= nil and nvim.buf_is_valid(mirror) then return mirror end
+  if mirror ~= nil and nvim.buf_is_valid(mirror) then
+    if nvim.buf_is_loaded(mirror) then return mirror end
+    -- unloaded (e.g. `:%bd`), which detached the servers for good: recreate it
+    pcall(vim.api.nvim_buf_delete, mirror, { force = true })
+  end
 
   local buf = vim.api.nvim_create_buf(false, false)
   vim.api.nvim_buf_set_name(buf, NAME)
@@ -49,7 +54,8 @@ local function sync(line)
   line = line or vim.fn.getcmdline()
   local buf = M.bufnr()
   if line == mirror_line then return end
-  nvim.buf_set_lines(buf, 0, -1, false, { line })
+  -- A literal <C-v><C-j> is a newline in getcmdline() but a NUL in a buffer line.
+  nvim.buf_set_lines(buf, 0, -1, false, { (line:gsub('\n', '\0')) })
   vim.bo[buf].modified = false
   mirror_line = line
 end
@@ -85,7 +91,7 @@ function M.apply_text_edits(edits)
   sync()
 
   vim.lsp.util.apply_text_edits(edits, buf, 'utf-8')
-  local line = nvim.buf_get_lines(buf, 0, 1, false)[1] or ''
+  local line = (nvim.buf_get_lines(buf, 0, 1, false)[1] or ''):gsub('%z', '\n')
   vim.bo[buf].modified = false
   mirror_line = line
 
@@ -115,6 +121,9 @@ function M.listen(opts)
     callback = function()
       -- an insert mode context (`i_CTRL-O :`) does not carry over
       opts.on_leave()
+
+      if not config.cmdline.enabled then return end
+
       last_line, last_pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
       ignore_next_changed, ignore_next_cursor_moved = false, false
       last_event = 'enter'
@@ -126,6 +135,8 @@ function M.listen(opts)
   nvim.create_autocmd('CmdlineChanged', {
     group = group,
     callback = function()
+      if not config.cmdline.enabled then return end
+
       local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
       local prev_line, prev_pos = last_line, last_pos
       local is_ignored = ignore_next_changed
@@ -155,6 +166,8 @@ function M.listen(opts)
   nvim.create_autocmd('CursorMovedC', {
     group = group,
     callback = function()
+      if not config.cmdline.enabled then return end
+
       local pos = vim.fn.getcmdpos()
       local is_ignored = ignore_next_cursor_moved
       ignore_next_cursor_moved = false
