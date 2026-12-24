@@ -86,7 +86,7 @@ local has_setup = false
 --- Initializes blink.cmp with the given configuration
 --- @param opts? blink.cmp.Config
 function cmp.setup(opts)
-  if has_setup then error("ran `require('blink.cmp').setup()` twice") end
+  if has_setup then logger:notify(vim.log.levels.WARN, "ran `require('blink.cmp').setup()` twice") end
   has_setup = true
 
   -- configuration
