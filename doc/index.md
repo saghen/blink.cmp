@@ -1,6 +1,6 @@
 # Introduction
 
-**blink.cmp** is a completion plugin with support for LSPs, cmdline, signature help and snippets. It uses an [optional](https://cmp.saghen.dev/configuration/fuzzy.html#rust-vs-lua-implementation) custom [fuzzy matcher](https://github.com/saghen/frizbee) for typo resistance. It provides extensibility via pluggable sources (LSP, buffer, snippets, etc), component based rendering and scripting for the configuration.
+**blink.cmp** is a completion plugin with support for LSPs, cmdline, signature help and snippets. It uses an [optional](/configuration/fuzzy#rust-vs-lua-implementation) custom [fuzzy matcher](https://github.com/saghen/frizbee) for typo resistance. It provides extensibility via in-process and external LSP servers (LSP, buffer, path, snippets, etc.), component based rendering and dynamic configuration.
 
 <video controls autoplay muted src="https://github.com/user-attachments/assets/bd1e25dd-48b0-4d33-90f4-1468d822f2be"></video>
 
@@ -10,12 +10,12 @@
 - Updates on every keystroke (0.5-4ms async, single core)
 - [Typo resistant fuzzy](https://github.com/saghen/frizbee) with frecency and proximity bonus
 - Extensive LSP support ([tracker](/development/lsp-tracker))
-- [Snippet support](/configuration/snippets): native `vim.snippet` (including `friendly-snippets`), `LuaSnip` and `mini.snippets`
-- External sources support ([community sources](/configuration/sources#community-sources) and [compatibility layer for `nvim-cmp` sources](https://github.com/saghen/blink.compat))
+- Built-in in-process LSP servers (`blink_buffer`, `blink_path`, `blink_cmdline`, `blink_snippets`, `blink_luasnip`, `blink_mini_snippets`, `blink_vsnip`, `blink_omnifunc`)
+- [Snippet support](/configuration/snippets): native `vim.snippet` (including `friendly-snippets`), `LuaSnip`, `mini.snippets`, and `vim-vsnip`
+- External LSP server support ([LSP configuration](/configuration/lsp) and [compatibility layer for `nvim-cmp` and `blink.cmp v1` sources](https://github.com/saghen/blink.compat))
 - [Auto-bracket support](/configuration/completion#auto-brackets) based on semantic tokens
 - [Signature help](/configuration/signature) (experimental, opt-in)
 - [Command line completion](/modes/cmdline)
-- [Terminal completion](/modes/term) (0.11+ only! No source for shell completions exists yet, contributions welcome!)
 
 ## Compared to built-in completion
 
@@ -23,7 +23,7 @@
   - [Smarter scoring](https://github.com/saghen/frizbee#algorithm)
   - Proximity + frecency score bonuses
 - Prefetching to minimize LSP latency
-- Support for [external non-LSP sources](/configuration/sources.html#community-sources) (snippets, path, buffer, git, ripgrep, ...)
+- Support for [external non-LSP sources](/configuration/lsp.html#community-sources) (snippets, path, buffer, git, ripgrep, ...)
 - [Ghost text](/configuration/completion.html#ghost-text)
 - [Automatic signature help](/configuration/signature.html)
 - [Auto-bracket support](/configuration/completion.html#auto-brackets) based on semantic tokens

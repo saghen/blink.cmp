@@ -18,7 +18,7 @@ local function setup_highlights()
   set_hl('BlinkCmpLabelDeprecated', { link = use_nvim_cmp and 'CmpItemAbbrDeprecated' or 'PmenuExtra' })
   set_hl('BlinkCmpLabelDetail', { link = use_nvim_cmp and 'CmpItemMenu' or 'PmenuExtra' })
   set_hl('BlinkCmpLabelDescription', { link = use_nvim_cmp and 'CmpItemMenu' or 'PmenuExtra' })
-  set_hl('BlinkCmpSource', { link = use_nvim_cmp and 'CmpItemMenu' or 'PmenuExtra' })
+  set_hl('BlinkCmpClientName', { link = use_nvim_cmp and 'CmpItemMenu' or 'PmenuExtra' })
   set_hl('BlinkCmpKind', { link = use_nvim_cmp and 'CmpItemKind' or 'PmenuKind' })
   for _, kind in ipairs(require('blink.cmp.types').CompletionItemKind) do
     set_hl('BlinkCmpKind' .. kind, { link = use_nvim_cmp and 'CmpItemKind' .. kind or 'BlinkCmpKind' })

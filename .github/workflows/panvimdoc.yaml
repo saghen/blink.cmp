@@ -23,7 +23,7 @@ jobs:
         with:
           vimdoc: blink-cmp
           pandoc: doc/vimdoc.md
-          version: NVIM v0.12.0
+          version: NVIM v0.13.0
           shiftheadinglevelby: 0
           incrementheadinglevelby: 0
       - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1

@@ -4,11 +4,11 @@ Blink uses a SIMD fuzzy matcher called [frizbee](https://github.com/saghen/frizb
 
 ## Rust vs Lua implementation
 
-Prebuilt binaries are included in the releases and automatically downloaded when on a release tag (see below). However, for unsupported systems or when the download fails, it will automatically fallback to a Lua implementation, emitting a warning. You may suppress this warning or enforce the Lua or Rust implementation.
+The native Rust fuzzy matcher is built or downloaded via your package manager's build hook (`require('blink.cmp').build():pwait()` or `require('blink.cmp').download():pwait()`, or `:BlinkCmp build` / `:BlinkCmp download`). If the native library is not available, blink.cmp can automatically fall back to a Lua implementation, emitting a warning. You may suppress this warning or enforce the Lua or Rust implementation.
 
-- `prefer_rust_with_warning` If available, use the Rust implementation, automatically downloading prebuilt binaries on supported systems. Fallback to the Lua implementation when not available, emitting a warning message.
-- `prefer_rust`: If available, use the Rust implementation, automatically downloading prebuilt binaries on supported systems. Fallback to the Lua implementation when not available.
-- `rust`: Always use the Rust implementation, automatically downloading prebuilt binaries on supported systems. Error if not available.
+- `prefer_rust_with_warning` (Default): If available, use the Rust implementation. Fallback to the Lua implementation when not available, emitting a warning message.
+- `prefer_rust`: If available, use the Rust implementation. Fallback to the Lua implementation when not available.
+- `rust`: Always use the Rust implementation. Error if not available.
 - `lua`: Always use the Lua implementation
 
 ```lua
@@ -37,29 +37,19 @@ If possible, it's highly recommended to use the Rust implementation of the fuzzy
 
 ## Installation
 
-### Prebuilt binaries (default on a release tag)
-
-By default, Blink will download a prebuilt binary from the latest release, when you're on a release tag (via `version = '1.*'` on `lazy.nvim` for example). If you're not on a release tag (tracking `main` or some branch), you may force a specific version via `fuzzy.prebuilt_binaries.force_version = 'v1.9.1'` or glob `'v*'`. See [the latest release](https://github.com/saghen/blink.cmp/releases/latest) for supported systems. See `prebuilt_binaries` section of the [reference configuration](./reference.md#fuzzy) for more options.
-
-You may instead install the prebuilt binaries manually by downloading the appropriate binary from the [latest release](https://github.com/saghen/blink.cmp/releases/latest) and placing it at `$data/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.$ext`. Get the `$data` path via `:echo stdpath('data')`. Use `.so` for linux, `.dylib` for mac, and `.dll` for windows. If you're unsure whether you want `-musl` or `-gnu` for linux, you very likely want `-gnu`.
-
-> [!IMPORTANT]
-> For the version verification to succeed, you must either ensure there is no `version` file adjacent to your `libblink_cmp_fuzzy` library or you must have `git` installed with the `.git` folder present in the `blink.cmp` directory
-
-```sh
-# Linux
-~/.local/share/nvim/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.so
-
-# Mac
-~/.local/share/nvim/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.dylib
-
-# Windows
-~/Appdata/Local/nvim/lazy/blink.cmp/target/release/libblink_cmp_fuzzy.dll
-```
-
 ### Build from source (recommended for `main`)
 
-When on `main`, it's highly recommended to build from source via `require('blink.cmp').build():wait(60000)` (via `build = function() ... end` on `lazy.nvim` for example).
+When tracking `main` or a development branch, build from source via `require('blink.cmp').build():pwait()` in your package manager's `build` hook (or run `:BlinkCmp build` / `:BlinkCmp build!`). See `:BlinkCmp build-log` to inspect build output.
+
+### Prebuilt binaries
+
+When on a release tag, you can download a prebuilt binary via `require('blink.cmp').download():pwait()` (or `:BlinkCmp download` / `:BlinkCmp download!`). To force a specific git tag pattern when not on a release tag, pass `match`:
+
+```lua
+require('blink.cmp').download({ force = true, match = 'v*' }):pwait()
+```
+
+Native libraries are managed by [blink.lib](https://github.com/saghen/blink.lib) and stored in `lib/` inside the plugin directory (rather than `target/release/` as in v1). See [the latest release](https://github.com/saghen/blink.cmp/releases/latest) for supported systems.
 
 ## Configuration
 
@@ -104,22 +94,6 @@ In the example above:
 - If two entries have the same score, they are then sorted by sort_text.
 - If still tied, they are sorted by label.
 
-#### Sort list function
-
-Instead of specifying a static list, you may also provide a function that returns a list of sorts.
-
-```lua
-fuzzy = {
-  sorts = function()
-    if vim.bo.filetype == "lua" then
-      return { 'score', 'label' }  -- Prioritize label sorting for Lua files
-    else
-      return { 'score', 'sort_text', 'label' }  -- Default sorting for other filetypes
-    end
-  end,
-}
-```
-
 #### Custom sorting
 
 You may also provide a custom Lua function to define your own sorting logic. The function should follow the Lua [table.sort](https://www.lua.org/manual/5.1/manual.html#pdf-table.sort) convention.
@@ -129,15 +103,18 @@ fuzzy = {
   sorts = {
     -- example custom sorting function, ensuring `_` entries are always last (untested, YMMV)
     function(a, b)
-        if a.label:sub(1, 1) == "_" ~= a.label:sub(1, 1) == "_" then
-            -- return true to sort `a` after `b`, and vice versa
-            return not a.label:sub(1, 1) == "_"
+        local a_under = a.label:sub(1, 1) == "_"
+        local b_under = b.label:sub(1, 1) == "_"
+        if a_under ~= b_under then
+            -- return true to sort `a` before `b`, and vice versa
+            return not a_under
         end
         -- nothing returned, fallback to the next sort
     end,
     -- default sorts
     'score',
     'sort_text',
+  }
 }
 ```
 

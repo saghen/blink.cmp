@@ -13,7 +13,7 @@ doc/configuration/fuzzy.md
 doc/configuration/keymap.md
 doc/configuration/signature.md
 doc/configuration/snippets.md
-doc/configuration/sources.md
+doc/configuration/lsp.md
 doc/configuration/reference.md
 ```
 
@@ -27,5 +27,5 @@ doc/modes/term.md
 ```{.include shift-heading-level-by=1}
 doc/development/architecture.md
 doc/development/lsp-tracker.md
-doc/development/source-boilerplate.md
+doc/development/lsp-boilerplate.md
 ```

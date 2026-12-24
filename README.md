@@ -32,7 +32,7 @@
   <a href="https://cmp.saghen.dev/configuration/general">Configuration</a>
 </p>
 
-**blink.cmp** is a completion plugin with support for LSPs, cmdline, signature help, and snippets. It uses an [optional](https://cmp.saghen.dev/configuration/fuzzy.html#rust-vs-lua-implementation) custom [fuzzy matcher](https://github.com/saghen/frizbee) for typo resistance. It provides extensibility via pluggable sources (LSP, buffer, snippets, etc), component based rendering and dynamic configuration.
+**blink.cmp** is a completion plugin with support for LSPs, cmdline, signature help, and snippets. It uses an [optional](https://main.cmp.saghen.dev/configuration/fuzzy.html#rust-vs-lua-implementation) custom [fuzzy matcher](https://github.com/saghen/frizbee) for typo resistance. It provides extensibility via in-process and external LSP servers (LSP, buffer, path, snippets, etc.), component based rendering, and dynamic configuration.
 
 <https://github.com/user-attachments/assets/bd1e25dd-48b0-4d33-90f4-1468d822f2be>
 
@@ -41,15 +41,13 @@
 - Works out of the box with no additional configuration
 - Updates on every keystroke (0.5-4ms async, single core)
 - [Typo resistant fuzzy](https://github.com/saghen/frizbee) with frecency and proximity bonus
-- Extensive LSP support ([tracker](https://cmp.saghen.dev/development/lsp-tracker))
-- [Snippet support](https://cmp.saghen.dev/configuration/snippets.html): native `vim.snippet` (including `friendly-snippets`), `LuaSnip` and `mini.snippets`
-- External sources support ([community sources](https://cmp.saghen.dev/configuration/sources.html#community-sources) and [compatibility layer for `nvim-cmp` sources](https://github.com/saghen/blink.compat))
-- [Auto-bracket support](https://cmp.saghen.dev/configuration/completion.html#auto-brackets) based on semantic tokens
-- [Signature help](https://cmp.saghen.dev/configuration/signature.html) (experimental, opt-in)
-- [Command line completion](https://cmp.saghen.dev/modes/cmdline.html)
-- [Terminal completion](https://cmp.saghen.dev/modes/term) (0.11+ only! No source for shell completions exists yet, contributions welcome!)
-- [Comparison with built-in completion](https://cmp.saghen.dev/#compared-to-built-in-completion)
-- [Comparison with nvim-cmp](https://cmp.saghen.dev/#compared-to-nvim-cmp)
+- [LSP server configuration](https://main.cmp.saghen.dev/configuration/lsp.html) ([compatibility layer for `nvim-cmp` and `blink.cmp` v1 sources](https://github.com/saghen/blink.compat))
+- [Snippet support](https://main.cmp.saghen.dev/configuration/snippets.html): native `vim.snippet` (including `friendly-snippets`), `LuaSnip`, `mini.snippets`, and `vim-vsnip`
+- [Auto-bracket support](https://main.cmp.saghen.dev/configuration/completion.html#auto-brackets) based on semantic tokens
+- [Signature help](https://main.cmp.saghen.dev/configuration/signature.html) (experimental, opt-in)
+- [Command line completion](https://main.cmp.saghen.dev/modes/cmdline.html)
+- [Comparison with built-in completion](https://main.cmp.saghen.dev/#compared-to-built-in-completion)
+- [Comparison with nvim-cmp](https://main.cmp.saghen.dev/#compared-to-nvim-cmp)
 
 ## Installation
 
