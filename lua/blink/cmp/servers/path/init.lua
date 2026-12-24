@@ -64,8 +64,12 @@ return lsp.server({
     ['completionItem/resolve'] = function(item)
       if item.data == nil or item.data.full_path == nil or item.data.type == 'directory' then return item end
 
-      local ok, content =
-        async.pawait(async.run('blink.cmp:path:read', require('blink.lib.fs').read, item.data.full_path, 1024))
+      local fs = require('blink.lib.fs')
+      local ok, content = async.pawait(async.run('blink.cmp:path:read', function(path)
+        -- avoid opening non-regular files (i.e. character devices) which may block or have side effects
+        if fs.stat(path).type ~= 'file' then error('not a regular file') end
+        return fs.read(path, 1024)
+      end, item.data.full_path))
       async.await(vim.schedule)
       if not ok then return item end
 
