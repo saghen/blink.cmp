@@ -155,7 +155,8 @@ function cmp.setup_builtin_lsps()
   --- @param bufnr integer
   local function start_in_skipped_buffer(bufnr)
     local buftype = vim.bo[bufnr].buftype
-    if buftype == '' or buftype == 'help' then return end
+    -- FileType autocmd never fires for buffers without a filetype
+    if (buftype == '' or buftype == 'help') and vim.bo[bufnr].filetype ~= '' then return end
 
     local names = vim.list_extend(vim.deepcopy(builtin_servers), vim.tbl_keys(engine_servers))
     for _, name in ipairs(names) do
