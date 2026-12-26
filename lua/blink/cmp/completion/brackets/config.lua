@@ -10,7 +10,7 @@ return {
     'sql', 'ruby', 'perl', 'lisp', 'scheme', 'clojure',
     'prolog', 'vb', 'elixir', 'smalltalk', 'applescript',
     'elm', 'rust', 'nu', 'cpp', 'fennel', 'janet', 'ps1',
-    'racket',
+    'racket', 'erlang',
     -- https://github.com/saghen/blink.cmp/issues/1977
     'objc', 'objcpp'
   },
@@ -19,7 +19,6 @@ return {
     haskell = { ' ', '' },
     fsharp = { ' ', '' },
     ocaml = { ' ', '' },
-    erlang = { ' ', '' },
     tcl = { ' ', '' },
     nix = { ' ', '' },
     helm = { ' ', '' },
