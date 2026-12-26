@@ -188,7 +188,9 @@ completion.menu = {
   --   if condition then return { 'n', 's' } end
   --   return { 's', 'n' }
   -- end,
-
+  -- Order of the items when the menu is above (n) or below (s) the cursor
+  -- 'bottom_up' puts the first item at the bottom
+  order = { n = 'top_down', s = 'top_down' },
   -- Whether to automatically show the window when new completion items are available
   auto_show = true,
   -- Delay before showing the completion menu

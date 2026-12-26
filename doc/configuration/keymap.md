@@ -412,6 +412,18 @@ function(cmp) return cmp.select_next({ auto_insert = false }) end
 
 :::
 
+::: details `select_up` - Selects item above in the completion menu
+
+Same as `select_prev`, or `select_next` when `completion.menu.order` puts the first item at the bottom. Takes the same parameters.
+
+:::
+
+::: details `select_down` - Selects item below in the completion menu
+
+Same as `select_next`, or `select_prev` when `completion.menu.order` puts the first item at the bottom. Takes the same parameters.
+
+:::
+
 ::: details `insert_prev` - Inserts previous item
 Inserts the previous item (`auto_insert`), cycling to the bottom if at the top, if `completion.list.cycle.from_top == true`.
 This will trigger completions if none are available, unlike `select_prev` which would fallback to the next keymap in this case.
@@ -547,8 +559,8 @@ No parameters.
 ['<C-e>'] = { 'hide', 'fallback' },
 ['<C-y>'] = { 'select_and_accept', 'fallback' },
 
-['<Up>'] = { 'select_prev', 'fallback' },
-['<Down>'] = { 'select_next', 'fallback' },
+['<Up>'] = { 'select_up', 'fallback' },
+['<Down>'] = { 'select_down', 'fallback' },
 ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
 ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 
@@ -589,8 +601,8 @@ See more info in [`completion.list`](../configuration/completion.md#list).
 },
 ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 
-['<Up>'] = { 'select_prev', 'fallback' },
-['<Down>'] = { 'select_next', 'fallback' },
+['<Up>'] = { 'select_up', 'fallback' },
+['<Down>'] = { 'select_down', 'fallback' },
 ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
 ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 
@@ -616,8 +628,8 @@ See more info in [`completion.list`](../configuration/completion.md#list).
 ['<Tab>'] = { 'snippet_forward', 'fallback' },
 ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 
-['<Up>'] = { 'select_prev', 'fallback' },
-['<Down>'] = { 'select_next', 'fallback' },
+['<Up>'] = { 'select_up', 'fallback' },
+['<Down>'] = { 'select_down', 'fallback' },
 ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
 ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 
