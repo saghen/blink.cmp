@@ -6,9 +6,14 @@ local nvim = require('blink.lib.nvim')
 --- @field gap integer
 --- @field columns blink.cmp.DrawColumn[]
 --- @field bufnr? integer
+--- @field line_count integer
+--- @field reversed boolean Whether the first item is on the last line
 ---
 --- @field new fun(draw: blink.cmp.Draw): blink.cmp.Renderer
 --- @field draw fun(self: blink.cmp.Renderer, context: blink.cmp.Context, bufnr: integer, items: blink.cmp.CompletionItem[], draw?: blink.cmp.Draw)
+--- @field write_lines fun(self: blink.cmp.Renderer)
+--- @field set_reversed fun(self: blink.cmp.Renderer, reversed: boolean): boolean Returns true if the order changed
+--- @field flip_idx fun(self: blink.cmp.Renderer, idx: integer): integer Converts between the index of an item and its line
 --- @field get_columns fun(context: blink.cmp.Context, draw: blink.cmp.Draw): blink.cmp.DrawColumn[]
 --- @field get_component_column_location fun(columns: blink.cmp.DrawColumn[], component_name: string): { [1]: integer, [2]: integer }
 --- @field get_component_start_col fun(self: blink.cmp.Renderer, columns: blink.cmp.DrawColumn[], component_name: string): integer
@@ -32,6 +37,8 @@ function renderer.new(draw)
   self.padding = resolve_padding(draw.padding)
   self.gap = draw.gap or 0
   self.def = draw
+  self.line_count = 0
+  self.reversed = false
 
   -- Setting highlights is slow and we update on every keystroke so we instead use a decoration provider
   -- which will only render highlights of the visible lines. This also avoids having to do virtual scroll
@@ -39,11 +46,12 @@ function renderer.new(draw)
   nvim.set_decoration_provider(ns, {
     on_win = function(_, _, win_bufnr) return self.bufnr == win_bufnr end,
     on_line = function(_, _, bufnr, line)
+      local item_idx = self:flip_idx(line + 1)
       local offset = self.padding and self.padding[1] or 0
       for _, column in ipairs(self.columns) do
-        local text = column:get_line_text(line + 1)
+        local text = column:get_line_text(item_idx)
         if #text > 0 then
-          local highlights = column:get_line_highlights(line + 1)
+          local highlights = column:get_line_highlights(item_idx)
           for _, highlight in ipairs(highlights) do
             local col = offset + highlight[1]
             local end_col = offset + highlight[2]
@@ -110,14 +118,22 @@ function renderer:draw(context, bufnr, items, draw)
     column:render(context, draw_contexts)
   end
 
-  -- apply to the buffer
+  self.columns = columns
+  self.bufnr = bufnr
+  self.line_count = #draw_contexts
+  self:write_lines()
+end
+
+--- Applies the rendered columns to the buffer
+function renderer:write_lines()
   local lines = {}
-  for idx, _ in ipairs(draw_contexts) do
+  for line_idx = 1, self.line_count do
+    local item_idx = self:flip_idx(line_idx)
     local line = ''
     if self.padding[1] > 0 then line = string.rep(' ', self.padding[1]) end
 
-    for _, column in ipairs(columns) do
-      local text = column:get_line_text(idx)
+    for _, column in ipairs(self.columns) do
+      local text = column:get_line_text(item_idx)
       if #text > 0 then line = line .. text .. string.rep(' ', self.gap) end
     end
     line = line:sub(1, -self.gap - 1)
@@ -127,13 +143,22 @@ function renderer:draw(context, bufnr, items, draw)
     table.insert(lines, line)
   end
 
-  nvim.set_option_value('modifiable', true, { buf = bufnr })
-  nvim.buf_set_lines(bufnr, 0, -1, false, lines)
-  nvim.set_option_value('modifiable', false, { buf = bufnr })
-  nvim.set_option_value('modified', false, { buf = bufnr })
+  nvim.set_option_value('modifiable', true, { buf = self.bufnr })
+  nvim.buf_set_lines(self.bufnr, 0, -1, false, lines)
+  nvim.set_option_value('modifiable', false, { buf = self.bufnr })
+  nvim.set_option_value('modified', false, { buf = self.bufnr })
+end
 
-  self.columns = columns
-  self.bufnr = bufnr
+function renderer:set_reversed(reversed)
+  if self.reversed == reversed then return false end
+  self.reversed = reversed
+  self:write_lines()
+  return true
+end
+
+function renderer:flip_idx(idx)
+  if not self.reversed then return idx end
+  return math.max(self.line_count - idx + 1, 1)
 end
 
 function renderer.get_component_column_location(columns, component_name)

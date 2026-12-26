@@ -9,8 +9,8 @@ local presets_keymaps = {
     ['<C-e>'] = { 'cancel', 'fallback' },
     ['<C-y>'] = { 'select_and_accept', 'fallback' },
 
-    ['<Up>'] = { 'select_prev', 'fallback' },
-    ['<Down>'] = { 'select_next', 'fallback' },
+    ['<Up>'] = { 'select_up', 'fallback' },
+    ['<Down>'] = { 'select_down', 'fallback' },
     ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
     ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 
@@ -59,8 +59,8 @@ local presets_keymaps = {
     },
     ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 
-    ['<Up>'] = { 'select_prev', 'fallback' },
-    ['<Down>'] = { 'select_next', 'fallback' },
+    ['<Up>'] = { 'select_up', 'fallback' },
+    ['<Down>'] = { 'select_down', 'fallback' },
     ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
     ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 
@@ -78,8 +78,8 @@ local presets_keymaps = {
     ['<Tab>'] = { 'snippet_forward', 'fallback' },
     ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 
-    ['<Up>'] = { 'select_prev', 'fallback' },
-    ['<Down>'] = { 'select_next', 'fallback' },
+    ['<Up>'] = { 'select_up', 'fallback' },
+    ['<Down>'] = { 'select_down', 'fallback' },
     ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
     ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 

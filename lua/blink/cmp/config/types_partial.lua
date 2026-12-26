@@ -45,7 +45,7 @@
 --- @class (exact, partial) blink.cmp.AutoBracketSemanticTokenResolutionConfigPartial : blink.cmp.AutoBracketSemanticTokenResolutionConfig
 
 --- @class (exact, partial) blink.cmp.CompletionMenuConfigPartial : blink.cmp.CompletionMenuConfig
---- @field order? blink.cmp.CompletionMenuOrderConfigPartial TODO: implement
+--- @field order? blink.cmp.CompletionMenuOrderConfigPartial Order of the items when the menu is above (`n`) or below (`s`) the cursor
 
 --- @class (exact, partial) blink.cmp.CompletionMenuOrderConfigPartial : blink.cmp.CompletionMenuOrderConfig
 
