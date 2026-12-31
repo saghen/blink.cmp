@@ -119,6 +119,7 @@ Here is a non-exhaustive list of third-party plugins providing additional comple
 - [blink-cmp-register](https://github.com/phanen/blink-cmp-register) by `phanen`: Registers
 - [blink-cmp-rg](https://github.com/niuiic/blink-cmp-rg.nvim) by `niuiic`: Ripgrep
 - [blink-cmp-spell](https://github.com/ribru17/blink-cmp-spell.git) by `ribru17`: Spell (based on Neovim's spellsuggest)
+- [blink-cmp-spell-german](https://github.com/VectorZeroAI/blink-cmp-spell-german.nvim) by `VectorZeroAI`: Spell for german (based on [nuspell spell checker](https://nuspell.github.io))
 - [blink-cmp-sshconfig](https://github.com/bydlw98/blink-cmp-sshconfig) by `bydlw98`: SSH config files
 - [blink-cmp-supermaven](https://github.com/Huijiro/blink-cmp-supermaven) by `Huijiro`: [supermaven-nvim](https://github.com/supermaven-inc/supermaven-nvim)
 - [blink-cmp-tmux](https://github.com/barrettruth/blink-cmp-tmux) by `barrettruth`: [Tmux](https://github.com/tmux/tmux)
