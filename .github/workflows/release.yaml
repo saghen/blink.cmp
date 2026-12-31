@@ -119,11 +119,11 @@ jobs:
           persist-credentials: false
 
       - name: Build on OpenBSD/${{ matrix.arch }}
-        uses: cross-platform-actions/action@v0.32.0
+        uses: cross-platform-actions/action@v1.8.0
         with:
           operating_system: openbsd
           architecture: ${{ matrix.arch }}
-          version: '7.8'
+          version: '8.0'
           memory: 4G
           shell: sh
           sync_files: true  # Sync files between runner/VM in both directions
