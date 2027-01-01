@@ -184,13 +184,31 @@ function text_edits.get_from_item(item)
   }
   assert(text_edit.range ~= nil, 'Invalid text edit: missing range')
 
-  text_edit = text_edits.compensate_for_cursor_movement(text_edit, item.pos, context.get_pos())
+  local old_pos = item.pos
+  local new_pos = context.get_pos()
+  text_edit = text_edits.compensate_for_cursor_movement(text_edit, old_pos, new_pos)
 
   -- convert the offset encoding to utf-8
   -- TODO: we have to do this last because it applies a max on the position based on the length of the line
   -- so it would break the offset code when removing characters at the end of the line
   local offset_encoding = text_edits.offset_encoding_from_item(item)
   text_edit = text_edits.to_utf_8(text_edit, offset_encoding)
+
+  -- If text before the edit start changed since the item was requested (e.g. a live snippet mirror
+  -- on the same line), re-anchor range.start to the start of the keyword under the cursor
+  if
+    item.line ~= nil
+    and old_pos ~= nil
+    and old_pos.row == new_pos.row
+    and text_edit.range.start.line == text_edit.range['end'].line
+  then
+    local new_line = context.get_line()
+    local start_char = text_edit.range.start.character
+    if new_line:sub(1, start_char) ~= item.line:sub(1, start_char) then
+      local keyword_start_col = require('blink.cmp.fuzzy').get_keyword_range(new_line, new_pos.col, 'prefix')
+      text_edit.range.start.character = math.min(keyword_start_col, text_edit.range['end'].character)
+    end
+  end
 
   text_edit.range = text_edits.clamp_range_to_bounds(text_edit.range)
 
