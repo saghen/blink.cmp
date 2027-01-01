@@ -14,6 +14,8 @@
 --- @field open fun()
 --- @field close fun()
 --- @field set_selected_item_idx fun(idx?: integer)
+--- @field get_cursor_line fun(): integer
+--- @field is_reversed fun(): boolean Whether the menu is open with the first item at the bottom
 ---
 --- @field queue_auto_show fun(context: blink.cmp.Context, items: blink.cmp.CompletionItem[])
 --- @field force_auto_show fun()
@@ -89,10 +91,11 @@ nvim.create_autocmd({ 'CursorMovedI', 'WinScrolled', 'WinResized' }, {
 function menu.open_with_items(context, items)
   menu.context = context
   menu.items = items
-  menu.set_selected_item_idx(menu.selected_item_idx ~= nil and math.min(menu.selected_item_idx, #items) or nil)
 
   if not menu.renderer then menu.renderer = require('blink.cmp.completion.windows.render').new(config().draw) end
   menu.renderer:draw(context, menu.win:get_buf(), items, config().draw)
+
+  menu.set_selected_item_idx(menu.selected_item_idx ~= nil and math.min(menu.selected_item_idx, #items) or nil)
 
   menu.queue_auto_show(context, items)
 end
@@ -100,7 +103,6 @@ end
 function menu.open_loading(context)
   menu.context = context
   menu.items = {}
-  menu.set_selected_item_idx(nil)
 
   if not menu.renderer then menu.renderer = require('blink.cmp.completion.windows.render').new(config().draw) end
   menu.renderer:draw(context, menu.win:get_buf(), {
@@ -124,6 +126,8 @@ function menu.open_loading(context)
     },
   }, config().draw)
 
+  menu.set_selected_item_idx(nil)
+
   menu.queue_auto_show(context, {})
 end
 
@@ -139,7 +143,7 @@ function menu.open()
   menu.win:set_option_value('cursorline', menu.selected_item_idx ~= nil)
 
   local menu_winnr = assert(menu.win:get_win())
-  if menu.selected_item_idx ~= nil then nvim.win_set_cursor(menu_winnr, { menu.selected_item_idx, 0 }) end
+  nvim.win_set_cursor(menu_winnr, { menu.get_cursor_line(), 0 })
 
   menu.open_emitter:emit()
 end
@@ -155,13 +159,17 @@ end
 function menu.set_selected_item_idx(idx)
   menu.win:set_option_value('cursorline', idx ~= nil)
   menu.selected_item_idx = idx
-  if menu.win:is_open() then menu.win:set_cursor({ idx or 1, 0 }) end
+  if menu.win:is_open() then menu.win:set_cursor({ menu.get_cursor_line(), 0 }) end
 
   -- user may want to reposition on the menu based on the selected item
   -- https://github.com/Saghen/blink.cmp/issues/2000
   -- https://github.com/Saghen/blink.cmp/issues/1801
   if type(config().direction_priority) == 'function' then menu.update_position() end
 end
+
+function menu.get_cursor_line() return menu.renderer:flip_idx(menu.selected_item_idx or 1) end
+
+function menu.is_reversed() return menu.win:is_open() and menu.renderer.reversed end
 
 ---------------
 --- Auto show
@@ -236,6 +244,9 @@ function menu.update_position()
     return
   end
 
+  -- the direction is only known after drawing, so the order may have to change
+  local view_changed = menu.renderer:set_reversed(config().order[pos.direction] == 'bottom_up')
+
   local alignment_start_col = menu.renderer:get_alignment_start_col()
 
   -- place the window at the start col of the current text we're fuzzy matching against
@@ -273,6 +284,18 @@ function menu.update_position()
   end
 
   win:set_height(pos.height)
+
+  if menu.renderer.reversed then
+    -- the view starts at the last lines, so it may be too low after the window grew
+    local last_topline = math.max(menu.renderer.line_count - pos.height + 1, 1)
+    nvim.win_call(assert(win:get_win()), function()
+      if vim.fn.line('w0') > last_topline then
+        vim.fn.winrestview({ topline = last_topline })
+        view_changed = true
+      end
+    end)
+  end
+  if view_changed then win:set_cursor({ menu.get_cursor_line(), 0 }) end
 
   menu.position_update_emitter:emit()
 end

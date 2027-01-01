@@ -8,11 +8,15 @@
 --- @field scrolloff integer Keep the cursor X lines away from the top/bottom of the window
 --- @field scrollbar boolean Note that the gutter will be disabled when border ~= 'none'
 --- @field direction_priority ("n" | "s")[]| fun(): ("n" | "s")[] Which directions to show the window, or a function returning such a table, falling back to the next direction when there's not enough space
---- @field order blink.cmp.CompletionMenuOrderConfig TODO: implement
+--- @field order blink.cmp.CompletionMenuOrderConfig Order of the items when the menu is above (`n`) or below (`s`) the cursor
 --- @field auto_show boolean | fun(ctx: blink.cmp.Context, items: blink.cmp.CompletionItem[]): boolean Whether to automatically show the window when new completion items are available
 --- @field auto_show_delay_ms integer | fun(ctx: blink.cmp.Context, items: blink.cmp.CompletionItem[]): integer Delay before showing the completion menu
 --- @field cmdline_position fun(): { [1]: integer, [2]: integer } Screen coordinates (0-indexed) of the command line
 --- @field draw blink.cmp.Draw Controls how the completion items are rendered on the popup window
+
+--- @class (exact) blink.cmp.CompletionMenuOrderConfig
+--- @field n 'top_down' | 'bottom_up'
+--- @field s 'top_down' | 'bottom_up'
 
 local config = require('blink.lib.config')
 return {
@@ -32,6 +36,12 @@ return {
   -- which directions to show the window,
   -- falling back to the next direction when there's not enough space
   direction_priority = { { 's', 'n' }, { config.types.list(config.types.enum({ 'n', 's' })), 'function' } },
+  -- Order of the items when the menu is above (n) or below (s) the cursor
+  -- 'bottom_up' puts the first item at the bottom
+  order = {
+    n = { 'top_down', config.types.enum({ 'top_down', 'bottom_up' }) },
+    s = { 'top_down', config.types.enum({ 'top_down', 'bottom_up' }) },
+  },
   -- Whether to automatically show the window when new completion items are available
   auto_show = { true, { 'boolean', 'function' } },
   -- Delay before showing the completion menu

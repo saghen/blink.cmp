@@ -12,6 +12,8 @@
 --- | 'select_accept_and_enter' Select the first completion item, if there's no selection, accept and feed an enter key to neovim (e.g. to execute the current command in cmdline mode)
 --- | 'select_prev' Select the previous completion item
 --- | 'select_next' Select the next completion item
+--- | 'select_up' Select the completion item above the current one in the menu, respecting `completion.menu.order`
+--- | 'select_down' Select the completion item below the current one in the menu, respecting `completion.menu.order`
 --- | 'insert_prev' Insert the previous completion item (`auto_insert`), cycling to the bottom of the list if at the top, if `completion.list.cycle.from_top == true`. This will trigger completions if none are available, unlike `select_prev` which would fallback to the next keymap in this case.
 --- | 'insert_next' Insert the next completion item (`auto_insert`), cycling to the top of the list if at the bottom, if `completion.list.cycle.from_bottom == true`. This will trigger completions if none are available, unlike `select_next` which would fallback to the next keymap in this case.
 --- | 'show_documentation' Show the documentation window
@@ -38,8 +40,8 @@
 ---   ['<C-e>'] = { 'cancel', 'fallback' },
 ---   ['<C-y>'] = { 'select_and_accept', 'fallback' },
 ---
----   ['<Up>'] = { 'select_prev', 'fallback' },
----   ['<Down>'] = { 'select_next', 'fallback' },
+---   ['<Up>'] = { 'select_up', 'fallback' },
+---   ['<Down>'] = { 'select_down', 'fallback' },
 ---   ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
 ---   ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 ---
@@ -90,8 +92,8 @@
 ---   },
 ---   ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 ---
----   ['<Up>'] = { 'select_prev', 'fallback' },
----   ['<Down>'] = { 'select_next', 'fallback' },
+---   ['<Up>'] = { 'select_up', 'fallback' },
+---   ['<Down>'] = { 'select_down', 'fallback' },
 ---   ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
 ---   ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 ---
@@ -113,8 +115,8 @@
 ---   ['<Tab>'] = { 'snippet_forward', 'fallback' },
 ---   ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 ---
----   ['<Up>'] = { 'select_prev', 'fallback' },
----   ['<Down>'] = { 'select_next', 'fallback' },
+---   ['<Up>'] = { 'select_up', 'fallback' },
+---   ['<Down>'] = { 'select_down', 'fallback' },
 ---   ['<C-p>'] = { 'select_prev', 'fallback_to_mappings' },
 ---   ['<C-n>'] = { 'select_next', 'fallback_to_mappings' },
 ---
@@ -138,8 +140,8 @@
 ---   -- set to 'none' to disable the 'default' preset
 ---   preset = 'default',
 ---
----   ['<Up>'] = { 'select_prev', 'fallback' },
----   ['<Down>'] = { 'select_next', 'fallback' },
+---   ['<Up>'] = { 'select_up', 'fallback' },
+---   ['<Down>'] = { 'select_down', 'fallback' },
 ---
 ---   -- disable a keymap from the preset
 ---   ['<C-e>'] = false,
@@ -182,6 +184,8 @@ local commands = {
   'select_accept_and_enter',
   'select_prev',
   'select_next',
+  'select_up',
+  'select_down',
   'insert_prev',
   'insert_next',
   'show_documentation',

@@ -253,6 +253,16 @@ If brackets are showing when you don't expect them, try disabling `kind_resoluti
 
 Manages the appearance of the completion menu. You may prevent the menu from automatically showing by setting `completion.menu.auto_show = false` and manually showing it with the `show` keymap command.
 
+### Menu Order
+
+By default, the first item is always at the top, so it's far from the cursor when the menu opens above it. Use `bottom_up` to keep the first item next to the cursor:
+
+```lua
+completion.menu.order = { n = 'bottom_up', s = 'top_down' }
+```
+
+`select_next` still goes to the next item, which is then above the current one. Use `select_up` and `select_down` for keys that should follow the direction on screen, like the arrow keys in the presets.
+
 ### Menu Draw <!-- panvimdoc-ignore-start --><Badge type="info"><a href="./reference#completion-menu-draw">Go to default configuration</a></Badge><!-- panvimdoc-ignore-end -->
 
 [Check out the recipes!](../recipes.md#completion-menu-drawing)

@@ -319,6 +319,22 @@ function cmp.select_prev(opts) return require('blink.cmp.completion.list').selec
 --- @return boolean
 function cmp.select_next(opts) return require('blink.cmp.completion.list').select_next(opts) end
 
+--- Select the completion item above the current one in the menu, which is the next item when `completion.menu.order` is `'bottom_up'`
+--- @param opts? blink.cmp.CompletionListSelectOpts
+--- @return boolean
+function cmp.select_up(opts)
+  if require('blink.cmp.completion.windows.menu').is_reversed() then return cmp.select_next(opts) end
+  return cmp.select_prev(opts)
+end
+
+--- Select the completion item below the current one in the menu, which is the previous item when `completion.menu.order` is `'bottom_up'`
+--- @param opts? blink.cmp.CompletionListSelectOpts
+--- @return boolean
+function cmp.select_down(opts)
+  if require('blink.cmp.completion.windows.menu').is_reversed() then return cmp.select_prev(opts) end
+  return cmp.select_next(opts)
+end
+
 --- Inserts the next item (`auto_insert`), cycling to the top of the list if at the bottom, if `completion.list.cycle.from_bottom == true`.
 --- This will trigger completions if none are available, unlike `select_next` which would fallback to the next keymap in this case.
 --- @return boolean
