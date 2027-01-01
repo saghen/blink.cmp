@@ -6,9 +6,8 @@ local utils = {}
 --- @param snippet string
 function utils.snippets_extract_placeholders(snippet)
   local placeholders = {}
-  local pattern = [=[(\$\{(\d+)(:([^}\\]|\\.)*?)?\})]=]
-
-  for _, number, _, _ in snippet:gmatch(pattern) do
+  -- matches `$1`, `${1}`, `${1:default}` and `${1|a,b|}`
+  for number in snippet:gmatch('%${?(%d+)') do
     table.insert(placeholders, tonumber(number))
   end
 
