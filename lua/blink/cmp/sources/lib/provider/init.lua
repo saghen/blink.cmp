@@ -14,7 +14,7 @@
 --- @field get_completions fun(self: blink.cmp.SourceProvider, context: blink.cmp.Context, on_items: fun(items: blink.cmp.CompletionItem[], is_cached: boolean))
 --- @field should_show_items fun(self: blink.cmp.SourceProvider, context: blink.cmp.Context, items: blink.cmp.CompletionItem[]): boolean
 --- @field transform_items fun(self: blink.cmp.SourceProvider, context: blink.cmp.Context, items: blink.cmp.CompletionItem[]): blink.cmp.CompletionItem[]
---- @field resolve fun(self: blink.cmp.SourceProvider, context: blink.cmp.Context, item: blink.cmp.CompletionItem): blink.lib.Task<blink.cmp.CompletionItem?>
+--- @field resolve fun(self: blink.cmp.SourceProvider, context: blink.cmp.Context, item: blink.cmp.CompletionItem, opts?: { fresh?: boolean }): blink.lib.Task<blink.cmp.CompletionItem?>
 --- @field execute fun(self: blink.cmp.SourceProvider, context: blink.cmp.Context, item: blink.cmp.CompletionItem, default_implementation: fun(context?: blink.cmp.Context, item?: blink.cmp.CompletionItem)): blink.lib.Task<nil>
 --- @field get_signature_help_trigger_characters fun(self: blink.cmp.SourceProvider): { trigger_characters: string[], retrigger_characters: string[] }
 --- @field get_signature_help fun(self: blink.cmp.SourceProvider, context: blink.cmp.SignatureHelpContext): blink.lib.Task<lsp.SignatureHelp?>
@@ -149,14 +149,15 @@ end
 
 --- Resolve ---
 
-function source:resolve(context, item)
+function source:resolve(context, item, opts)
+  opts = opts or {}
   -- reset the cache when the context changes
   if self.resolve_cache_context_id ~= context.id then
     self.resolve_cache_context_id = context.id
     self.resolve_cache = {}
   end
 
-  local cached_task = self.resolve_cache[item]
+  local cached_task = not opts.fresh and self.resolve_cache[item] or nil
   if cached_task == nil or cached_task.status == task.STATUS.CANCELLED then
     self.resolve_cache[item] = task.new(function(resolve)
       if self.module.resolve == nil then return resolve(item) end
