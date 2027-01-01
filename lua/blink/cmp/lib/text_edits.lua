@@ -14,7 +14,8 @@ local warned_invalid_insert_range = {}
 --- Applies one or more text edits to the current buffer, assuming utf-8 encoding
 --- @param text_edit lsp.TextEdit The main text edit (at the cursor). Can be dot repeated.
 --- @param additional_text_edits? lsp.TextEdit[] Additional text edits that can e.g. add import statements.
-function text_edits.apply(text_edit, additional_text_edits)
+--- @param cursor_pos? vim.Pos Cursor position after applying the edits.
+function text_edits.apply(text_edit, additional_text_edits, cursor_pos)
   additional_text_edits = additional_text_edits or {}
 
   local mode = context.get_mode()
@@ -41,9 +42,9 @@ function text_edits.apply(text_edit, additional_text_edits)
     local edited_line = line:sub(1, text_edit.range.start.character)
       .. text_edit.newText
       .. line:sub(text_edit.range['end'].character + 1)
-    -- FIXME: for some reason, we have to set the cursor here, instead of later,
-    -- because this will override the cursor position set later
-    vim.fn.setcmdline(edited_line, text_edit.range.start.character + #text_edit.newText + 1)
+    -- Set the line and cursor together because setcmdline overrides a later setcmdpos.
+    local col = cursor_pos and cursor_pos.col or text_edit.range.start.character + #text_edit.newText
+    vim.fn.setcmdline(edited_line, col + 1)
   end
 
   -- TODO: apply dot repeat
@@ -57,6 +58,8 @@ function text_edits.apply(text_edit, additional_text_edits)
       vim.fn.chansend(vim.bo.channel, backspace_keycode:rep(n_replaced) .. text_edit.newText)
     end
   end
+
+  if cursor_pos ~= nil and mode ~= 'cmdline' then context.set_cursor(cursor_pos) end
 end
 
 ------- Undo -------
