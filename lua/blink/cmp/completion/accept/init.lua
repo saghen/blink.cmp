@@ -92,6 +92,8 @@ local function accept(ctx, item, callback)
   local sources = require('blink.cmp.sources.lib')
   require('blink.cmp.completion.trigger').hide()
 
+  local dropped = false
+
   -- Start the resolve immediately since text changes can invalidate the item
   -- with some LSPs (e.g. rust-analyzer) causing them to return the item as-is
   -- without, e.g. auto-imports
@@ -104,6 +106,12 @@ local function accept(ctx, item, callback)
     -- and use the item as-is
     :catch(function() return item end)
     :map(function(resolved_item)
+      -- Text edits apply to the current buffer, so drop the item if the user left the context's buffer
+      if vim.api.nvim_get_current_buf() ~= ctx.bufnr then
+        dropped = true
+        return
+      end
+
       ---@cast resolved_item blink.cmp.CompletionItem
       -- Updates the text edit based on the cursor position and converts it to utf-8
       resolved_item = vim.deepcopy(resolved_item)
@@ -116,6 +124,7 @@ local function accept(ctx, item, callback)
       )
     end)
     :map(function()
+      if dropped then return end
       require('blink.cmp.completion.trigger').show_if_on_trigger_character({ is_accept = true })
       require('blink.cmp.signature.trigger').show_if_on_trigger_character()
       callback()
